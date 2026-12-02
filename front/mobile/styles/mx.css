@@ -3363,6 +3363,14 @@ button.mx-help:active {
 .mx[data-theme='dark'] .mx-tx .nt.err {
   color: #fbbf24;
 }
+/* Dark-drawn SVG icons (not Tabler/flags/avatars) are inverted to stay visible */
+.mx[data-theme='dark'] .svg-icon[color-invertable='true'] {
+  filter: invert(100%);
+  opacity: 0.9;
+}
+.mx[data-theme='dark'] img.svg-icon[color-invertable='true'] {
+  filter: invert(100%) hue-rotate(180deg);
+}
 .mx-row.mx-tx.static:active {
   background: transparent;
 }
