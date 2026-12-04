@@ -9,6 +9,7 @@
 import { useDashboardStore } from '~/core/stores/dashboardStore'
 import RouteConstants from '~/core/constants/RouteConstants'
 import { isDesktopUI } from '~/core/utils/UIModeUtils'
+import { startDemo } from '~/core/demo/DemoBackend.js'
 
 const shell = defineAsyncComponent(isDesktopUI ? () => import('~/desktop/desktop-app.vue') : () => import('~/mobile/mobile-app.vue'))
 
@@ -27,6 +28,7 @@ onMounted(async () => {
   // Before the token check: after a first setup the dashboard opens without a reload
   await dashboardStore.init()
   if (!appStore.authToken) {
+    if (useRuntimeConfig().public.demo) return startDemo()
     navigateTo(`${RouteConstants.ROUTE_SETTINGS_SETUP}`)
     return
   }

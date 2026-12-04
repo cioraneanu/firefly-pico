@@ -1,0 +1,51 @@
+name: Deploy demo to GitHub Pages
+
+# Static build of front/ that opens in demo mode (sample data in localStorage, no backend)
+on:
+  push:
+    tags:
+      - '*'
+      - '!*-dev'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run generate
+        env:
+          NITRO_PRESET: github_pages
+          NUXT_APP_BASE_URL: /${{ github.event.repository.name }}/
+          NUXT_PUBLIC_DEMO: 'true'
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: front/.output/public
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

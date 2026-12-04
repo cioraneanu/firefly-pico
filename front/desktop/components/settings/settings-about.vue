@@ -1,7 +1,7 @@
 <template>
   <d-settings-group>
     <div class="flex flex-wrap items-center gap-3">
-      <img src="/logo.svg" alt="" class="size-10 shrink-0">
+      <img :src="`${$config.app.baseURL}logo.svg`" alt="" class="size-10 shrink-0">
       <div>
         <b class="font-semibold">Firefly Pico</b>
         <p class="text-[13px] text-dim">{{ $t('settings.version') }}: {{ appStore.currentAppVersion }}</p>

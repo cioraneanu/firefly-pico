@@ -19,7 +19,7 @@
       </app-card-info>
 
       <div class="mx-ver">
-        <img src="/logo.svg" alt="" class="size-12" />
+        <img :src="`${$config.app.baseURL}logo.svg`" alt="" class="size-12" />
         <a :href="REPO_URL">{{ $t('settings.version') }}: {{ appStore.currentAppVersion }}</a>
         <a v-if="appStore.isNewVersionAvailable" class="mx-pill-new" :href="REPO_URL">{{ $t('settings.new_version_available') }}: {{ appStore.latestAppVersion }} 🎉</a>
       </div>

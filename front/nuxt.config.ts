@@ -6,6 +6,8 @@ import tailwindcss from '@tailwindcss/vite'
 
 const appName = 'Firefly Pico'
 const appDescription = 'Firefly III companion app.'
+// Set to e.g. /firefly-pico/ when served from a subpath (the GitHub Pages demo)
+const baseURL = process.env.NUXT_APP_BASE_URL ?? '/'
 export default defineNuxtConfig({
   devServer: {
     // host: '192.168.1.213',
@@ -33,6 +35,8 @@ export default defineNuxtConfig({
     public: {
       version: process.env.NUXT_PUBLIC_VERSION ?? pkg.version,
       queryTimeout: 8000,
+      // The public demo build (GitHub Pages) opens straight into demo mode
+      demo: process.env.NUXT_PUBLIC_DEMO === 'true',
     },
   },
   vite: {
@@ -110,12 +114,12 @@ export default defineNuxtConfig({
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover',
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico', sizes: '48x48' },
-        { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
-        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
-        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
-        { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#4A3ED0' },
+        { rel: 'icon', type: 'image/x-icon', href: `${baseURL}favicon.ico`, sizes: '48x48' },
+        { rel: 'icon', type: 'image/svg+xml', href: `${baseURL}logo.svg` },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${baseURL}favicon-32x32.png` },
+        { rel: 'icon', type: 'image/png', sizes: '16x16', href: `${baseURL}favicon-16x16.png` },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: `${baseURL}apple-touch-icon.png` },
+        { rel: 'mask-icon', href: `${baseURL}safari-pinned-tab.svg`, color: '#4A3ED0' },
       ],
       meta: [{ name: 'msapplication-TileColor', content: '#4A3ED0' }],
     },
@@ -129,17 +133,17 @@ export default defineNuxtConfig({
       background_color: '#ffffff',
       icons: [
         {
-          src: '/android-chrome-192x192.png',
+          src: `${baseURL}android-chrome-192x192.png`,
           sizes: '192x192',
           type: 'image/png',
         },
         {
-          src: '/android-chrome-512x512.png',
+          src: `${baseURL}android-chrome-512x512.png`,
           sizes: '512x512',
           type: 'image/png',
         },
         {
-          src: '/maskable-512x512.png',
+          src: `${baseURL}maskable-512x512.png`,
           sizes: '512x512',
           type: 'image/png',
           purpose: 'maskable',
@@ -147,7 +151,7 @@ export default defineNuxtConfig({
       ],
     },
     workbox: {
-      navigateFallback: '/',
+      navigateFallback: baseURL,
       globPatterns: ['**/*.{js,css,html}', 'fonts/*.woff2'],
       runtimeCaching: [
         {
