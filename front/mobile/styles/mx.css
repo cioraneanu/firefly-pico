@@ -2213,9 +2213,9 @@ a.mx-bar {
 }
 .mx-chart .tip {
   position: absolute;
+  top: 0;
   left: 100%;
-  transform: translate(calc(-100% + 5px), -100%);
-  margin-top: -12px;
+  transform: translateX(calc(-100% + 5px));
   padding: 2px 7px;
   border-radius: 6px;
   background: var(--primary);
