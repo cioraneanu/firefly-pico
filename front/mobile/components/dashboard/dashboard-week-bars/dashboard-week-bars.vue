@@ -23,7 +23,7 @@
           :style="{ left: `${point.x}%`, top: `${point.y}%` }"
           @click="onClick(point)"
         />
-        <span v-if="lastPoint" class="tip mx-money" :style="{ top: `${lastPoint.y}%` }">{{ $t('desktop.dashboard.today_amount', { amount: `${lastPoint.value} ${currencyCode}` }) }}</span>
+        <span v-if="lastPoint" class="tip mx-money">{{ $t('desktop.dashboard.today_amount', { amount: `${lastPoint.value} ${currencyCode}` }) }}</span>
       </div>
 
       <div class="mx-xabs" aria-hidden="true">
@@ -45,13 +45,13 @@ const links = useDashboardLinks()
 
 const currencyCode = computed(() => dashboardStore.dashboardCurrencyCode)
 
-// Line chart: x spread evenly, the peak day sits at 14% from the top (design)
+// Line chart: x spread evenly, the peak day sits at 32% from the top so the today tip has the band above every point to itself
 const points = computed(() => {
   const step = 100 / Math.max(barsList.value.length - 1, 1)
   return barsList.value.map((bar, index) => ({
     ...bar,
     x: index * step,
-    y: 100 - (bar.percent || 0) * 0.86,
+    y: 100 - (bar.percent || 0) * 0.68,
     title: `${format(bar.date, 'EEE d MMM')}: ${bar.value} ${currencyCode.value}`,
   }))
 })

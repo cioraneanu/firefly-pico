@@ -28,8 +28,7 @@
         :style="{ left: `${point.x}%`, top: `${point.y}%` }"
       />
       <span
-        class="pointer-events-none absolute left-full -mt-3 -translate-y-full translate-x-[calc(-100%_+_5px)] whitespace-nowrap rounded-md bg-primary px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-on-primary"
-        :style="{ top: `${points.at(-1)?.y}%` }"
+        class="pointer-events-none absolute top-0 left-full translate-x-[calc(-100%_+_5px)] whitespace-nowrap rounded-md bg-primary px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-on-primary"
         >{{ $t('desktop.dashboard.today_amount', { amount: money(weekBars.at(-1)?.amount ?? 0) }) }}</span
       >
     </div>
@@ -67,7 +66,7 @@ const points = computed(() => {
     label: bar.label,
     title: `${bar.label} ${DateUtils.dateToUI(bar.date)}: ${money(bar.amount)}`,
     x: (index / (weekBars.value.length - 1)) * 100,
-    y: 100 - (bar.amount / max) * 88,
+    y: 100 - (bar.amount / max) * 72,
     isLast: index === weekBars.value.length - 1,
   }))
 })
