@@ -15,6 +15,7 @@ const languageMap = {
   'pt-BR': LanguageConstants.LANGUAGE_PORTUGUESE_BR,
   'zh-CN': LanguageConstants.LANGUAGE_CHINESE,
   el: LanguageConstants.LANGUAGE_GREEK,
+  ar: LanguageConstants.LANGUAGE_ARABIC,
 }
 
 export function useRambleDictation(rambleText) {

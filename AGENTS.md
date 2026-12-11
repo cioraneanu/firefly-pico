@@ -61,7 +61,7 @@ front/
 │   └── styles/desktop.css # Desktop tokens (--d-*), resets, table + transition classes
 ├── shared/components/  # Components both apps render identically (app-icon)
 ├── router.options.js   # Picks the mobile (file-based) or desktop route table at startup
-├── i18n/locales/       # 12 files: en, ro, zh-CN, it, pt-BR, de-DE, fr, pl, ru-RU, es-MX, ko, el
+├── i18n/locales/       # 13 files: en, ro, zh-CN, it, pt-BR, de-DE, fr, pl, ru-RU, es-MX, ko, el, ar
 ├── assets/             # Shared icons, images, tailwind.css (Tailwind v4 entry), animations.css
 └── plugins/            # Axios setup (auto-adds auth header)
 back/
@@ -157,7 +157,7 @@ Every mobile entity screen follows the same two-page shape. Copy an existing ent
 **Adding a whole new entity** (front to back):
 
 1. `back/`: model in `app/Models`, controller extending `BaseControllerFirefly` (constructor calls `parent::__construct('/api/v1/{firefly-endpoint}', Model::class)` — often the whole class), `RouteUtils::makeCRUD('{entities}', Controller::class)` in `routes/api.php`, migration if Pico stores extra fields.
-2. `front/`: model extending `BaseModel` (with `getTransformer()`, `getRepository()`, `getEmpty()`, static display helpers), repository extending `BaseRepository`, transformer extending `ApiTransformer` (`transformFromApi` / `transformToApi`), store following the store pattern below, a core `use{Entity}Form` composable on `useEntityForm`, the two mobile pages and the desktop page + dialog above, routes in `RouteConstants.js` and `desktop/routes.js`, i18n keys in all 12 locale files, entry points in the mobile extras page and `useDesktopNav`.
+2. `front/`: model extending `BaseModel` (with `getTransformer()`, `getRepository()`, `getEmpty()`, static display helpers), repository extending `BaseRepository`, transformer extending `ApiTransformer` (`transformFromApi` / `transformToApi`), store following the store pattern below, a core `use{Entity}Form` composable on `useEntityForm`, the two mobile pages and the desktop page + dialog above, routes in `RouteConstants.js` and `desktop/routes.js`, i18n keys in all 13 locale files, entry points in the mobile extras page and `useDesktopNav`.
 
 ## Common Commands
 
@@ -211,7 +211,7 @@ Use the command that matches the scope of the change. Do not run expensive Docke
 - Data access goes through classes in `front/core/repository`, usually extending `BaseRepository`.
 - Domain shape lives in `front/core/models`, transformation in `front/core/transformers`, app-wide state in `front/core/stores`, and reusable behavior in `front/core/composables`. Nothing in `core/` may import a UI component.
 - Mobile: use the `.mx` tokens (`--card`, `--foreground`, `--muted-foreground`, `--border`, `--t-exp`/`--t-inc`/`--t-tr`, ...) and kit classes from `front/mobile/styles/mx*.css`. Desktop: use the token utilities (`bg-bg`, `bg-card`, `bg-pop`, `bg-soft`, `text-fg`, `text-dim`, `border-line`, `border-field`, `ring-ring`, `bg-primary`/`text-on-primary`, `text-danger`, `text-income`/`text-expense`/`text-transfer`). Check both light and dark theme impact.
-- Never hard code labels in HTML. Use i18n from `front/i18n/locales`. When adding a key, update ALL 12 locale files: `en.json`, `ro.json`, `zh-CN.json`, `it.json`, `pt-BR.json`, `de-DE.json`, `fr.json`, `pl.json`, `ru-RU.json`, `es-MX.json`, `ko.json`, `el.json`. Keys use **underscores** for word separation and **dots** for nesting (e.g., `category_page.title_edit`).
+- Never hard code labels in HTML. Use i18n from `front/i18n/locales`. When adding a key, update ALL 13 locale files: `en.json`, `ro.json`, `zh-CN.json`, `it.json`, `pt-BR.json`, `de-DE.json`, `fr.json`, `pl.json`, `ru-RU.json`, `es-MX.json`, `ko.json`, `el.json`, `ar.json`. Keys use **underscores** for word separation and **dots** for nesting (e.g., `category_page.title_edit`).
 - Icons come from Tabler constants (`TablerIconConstants.js`), or SVG components (via nuxt-svgo from `assets/icons/`). Use `TablerIconConstants` for new icons. Avoid adding a new icon system.
 - Routes should be mirrored through `front/core/constants/RouteConstants.js` where app navigation depends on constants.
 

@@ -14,6 +14,7 @@ export const languageCode = {
   spanish: 'es-MX',
   korean: 'ko',
   greek: 'el',
+  arabic: 'ar',
 }
 
 export const supportedLanguages = [
@@ -94,5 +95,11 @@ export const supportedLanguages = [
     file: 'el.json',
     displayName: 'Ελληνικά',
     icon: 'svgo-flags-gr',
+  },
+  {
+    code: languageCode.arabic,
+    file: 'ar.json',
+    displayName: 'العربية',
+    icon: 'svgo-flags-sa',
   },
 ]
