@@ -14,6 +14,7 @@ export const languageCode = {
   spanish: 'es-MX',
   korean: 'ko',
   greek: 'el',
+  vietnamese: 'vi',
 }
 
 export const supportedLanguages = [
@@ -94,5 +95,11 @@ export const supportedLanguages = [
     file: 'el.json',
     displayName: 'Ελληνικά',
     icon: 'svgo-flags-gr',
+  },
+  {
+    code: languageCode.vietnamese,
+    file: 'vi.json',
+    displayName: 'Tiếng Việt',
+    icon: 'svgo-avatar-globe-svgrepo-com',
   },
 ]
