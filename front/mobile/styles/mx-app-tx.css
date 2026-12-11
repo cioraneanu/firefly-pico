@@ -6,6 +6,12 @@
   display: none;
 }
 /* notes are rendered markdown */
+.mx-tx-notes.line-clamp-2 {
+  max-height: 2lh;
+}
+.mx-tx-notes pre {
+  white-space: pre-wrap;
+}
 .mx-tx-notes p,
 .mx-tx-notes ul,
 .mx-tx-notes ol,
