@@ -23,8 +23,9 @@
           >
         </template>
         <span class="flex shrink-0 items-center gap-3">
-          <span class="text-[13px] font-medium tabular-nums">{{ +Subscription.getAverageAmount(subscription).toFixed(2) }} {{ Subscription.getCurrencySymbol(subscription) }}</span>
-          <d-badge :variant="stateVariant[getState(subscription)]" class="w-20">{{ $t(`subscription_page.state.${getState(subscription)}`) }}</d-badge>
+          <span class="text-[13px] font-medium tabular-nums">{{ Subscription.getAmountFormatted(subscription) }} {{ Subscription.getCurrencySymbol(subscription) }}</span>
+          <d-badge v-if="!Subscription.isActive(subscription)" class="w-20">{{ $t('desktop.inactive') }}</d-badge>
+          <d-badge v-else :variant="stateVariant[getState(subscription)]" class="w-20">{{ $t(`subscription_page.state.${getState(subscription)}`) }}</d-badge>
         </span>
       </d-list-item>
     </d-list>
@@ -53,9 +54,7 @@ const { search, filtered } = useSearch(
   (item) => Subscription.getDisplayName(item),
 )
 
-const description = computed(
-  () => `${+monthly.value.toFixed(2)} ${currencySymbol.value} ${t('subscription_page.per_month')} · ${+yearly.value.toFixed(2)} ${currencySymbol.value} ${t('subscription_page.per_year')}`,
-)
+const description = computed(() => `${monthly.value} ${currencySymbol.value} ${t('subscription_page.per_month')} · ${yearly.value} ${currencySymbol.value} ${t('subscription_page.per_year')}`)
 const stateVariant = { paid: 'success', due: 'outline', missed: 'danger', not_due: 'secondary' }
 const getState = (subscription) => Subscription.getMonthStatus(subscription, new Date())?.state ?? 'not_due'
 </script>

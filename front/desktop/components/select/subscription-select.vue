@@ -1,7 +1,7 @@
 <template>
   <d-select
     v-model="model"
-    :options="subscriptionStore.subscriptionList.filter((subscription) => Subscription.isActive(subscription))"
+    :options
     :get-label="(item) => Subscription.getDisplayName(item)"
     :get-icon="(item) => Subscription.getIcon(item) ?? IconReceiptRefund"
     :icon="IconReceiptRefund"
@@ -16,4 +16,5 @@ import Subscription from '~/core/models/Subscription'
 
 const model = defineModel()
 const subscriptionStore = useSubscriptionStore()
+const options = computed(() => subscriptionStore.subscriptionList.filter((subscription) => Subscription.isActive(subscription)))
 </script>

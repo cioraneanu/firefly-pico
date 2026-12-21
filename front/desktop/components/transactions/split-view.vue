@@ -30,7 +30,7 @@
           <d-chip v-if="split.category" :icon="Category.getIcon(split.category) ?? IconCategory">{{ Category.getDisplayName(split.category) }}</d-chip>
           <d-chip v-for="tag in split.tags?.filter(Boolean)" :key="tag.id" :icon="Tag.getIcon(tag) ?? IconTag">{{ Tag.getDisplayName(tag) }}</d-chip>
           <d-chip v-if="split.budget" :icon="IconBasket">{{ Budget.getDisplayName(split.budget) }}</d-chip>
-          <d-chip v-if="split.subscription" :icon="IconReceiptRefund">{{ Subscription.getDisplayName(split.subscription) }}</d-chip>
+          <d-chip v-if="split.subscription" :icon="Subscription.getIcon(split.subscription) ?? IconReceiptRefund">{{ Subscription.getDisplayName(split.subscription) }}</d-chip>
         </span>
       </d-field>
       <d-field v-if="split.notes" :label="$t('notes')">

@@ -7,7 +7,10 @@
     </span>
     <span class="mx-row__r">
       <span class="mx-amt mx-money">{{ amount }} {{ currencySymbol }}</span>
-      <span class="mx-chip" :class="`st-${state}`"
+      <span v-if="!isActive" class="mx-chip fill"
+        ><span>{{ $t('desktop.inactive') }}</span></span
+      >
+      <span v-else class="mx-chip" :class="`st-${state}`"
         ><span>{{ $t(`subscription_page.state.${state}`) }}</span></span
       >
     </span>
@@ -29,7 +32,7 @@ const { t } = useI18n()
 const icon = computed(() => Subscription.getIcon(props.value))
 const displayName = computed(() => Subscription.getDisplayName(props.value) ?? ' - ')
 const isActive = computed(() => Subscription.isActive(props.value))
-const amount = computed(() => +Subscription.getAverageAmount(props.value).toFixed(2))
+const amount = computed(() => Subscription.getAmountFormatted(props.value))
 const currencySymbol = computed(() => Subscription.getCurrencySymbol(props.value))
 const state = computed(() => Subscription.getMonthStatus(props.value, new Date())?.state ?? 'not_due')
 const subtitle = computed(() => {

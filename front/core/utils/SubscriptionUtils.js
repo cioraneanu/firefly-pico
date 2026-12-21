@@ -1,5 +1,6 @@
 import { get, sortBy } from 'lodash-es'
 import { addDays, isAfter, isBefore, startOfDay } from 'date-fns'
+import DateUtils from '~/core/utils/DateUtils'
 
 export const subscriptionRepeatFreq = {
   weekly: { code: 'weekly', perMonth: 52 / 12 },
@@ -10,9 +11,6 @@ export const subscriptionRepeatFreq = {
 }
 
 export const subscriptionState = { paid: 'paid', due: 'due', missed: 'missed' }
-
-// Dates read back from localStorage are ISO strings
-const toDate = (date) => (date ? new Date(date) : null)
 
 // A missing lookup leaves the selection undefined. Only an explicit clear sets it to null.
 export function getBillId(subscription, originalId) {
@@ -27,20 +25,20 @@ export function getAverageAmount(subscription) {
 
 export function getMonthlyCost(subscription) {
   const repeatFreq = Object.values(subscriptionRepeatFreq).find((item) => item.code === get(subscription, 'attributes.repeat_freq'))
-  const skip = parseInt(get(subscription, 'attributes.skip')) || 0
+  const skip = Math.max(0, parseInt(get(subscription, 'attributes.skip')) || 0)
   return (getAverageAmount(subscription) * (repeatFreq?.perMonth ?? 0)) / (skip + 1)
 }
 
 // One row per subscription for a month: Firefly's expected dates vs the payments it found (not matched date by date)
 export function getMonthStatus(subscription, today) {
-  const payDates = (get(subscription, 'attributes.pay_dates') ?? []).map(toDate)
+  const payDates = (get(subscription, 'attributes.pay_dates') ?? []).map((date) => DateUtils.autoToDate(date))
   const expected = payDates.length
   const paid = (get(subscription, 'attributes.paid_dates') ?? []).length
   if (!expected && !paid) {
     return null
   }
   if (!expected) {
-    return { state: subscriptionState.paid, expected, paid, nextDate: toDate(get(subscription, 'attributes.next_expected_match')), isOffSchedule: true }
+    return { state: subscriptionState.paid, expected, paid, nextDate: DateUtils.autoToDate(get(subscription, 'attributes.next_expected_match')), isOffSchedule: true }
   }
 
   // A date passes once its day is over: due today and unpaid is still Due
@@ -56,8 +54,8 @@ export function getReminders(list, today, days = 30) {
     .filter((subscription) => get(subscription, 'attributes.active'))
     .flatMap((subscription) =>
       [
-        { kind: 'end', date: toDate(get(subscription, 'attributes.end_date')) },
-        { kind: 'extension', date: toDate(get(subscription, 'attributes.extension_date')) },
+        { kind: 'end', date: DateUtils.autoToDate(get(subscription, 'attributes.end_date')) },
+        { kind: 'extension', date: DateUtils.autoToDate(get(subscription, 'attributes.extension_date')) },
       ]
         .filter(({ date }) => date && !isBefore(startOfDay(date), start) && !isAfter(startOfDay(date), end))
         .map((reminder) => ({ subscription, ...reminder })),

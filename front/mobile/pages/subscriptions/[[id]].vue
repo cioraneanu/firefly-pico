@@ -18,12 +18,12 @@
           <icon-select v-model="icon" />
 
           <div class="mx-2">
-            <app-field v-model="amountMin" name="amountMin" type="number" :label="$t('subscription_page.amount_min')" :rules="[rule.required()]" required>
+            <app-field v-model="amountMin" name="amountMin" type="number" :label="$t('subscription_page.amount_min')" :rules="[rule.required(), rule.positive()]" required>
               <template #right>
                 <span v-if="currencySymbol" class="suf">{{ currencySymbol }}</span>
               </template>
             </app-field>
-            <app-field v-model="amountMax" name="amountMax" type="number" :label="$t('subscription_page.amount_max')" :rules="[rule.required(), amountMaxRule]" required>
+            <app-field v-model="amountMax" name="amountMax" type="number" :label="$t('subscription_page.amount_max')" :rules="[rule.required(), rule.positive(), amountMaxRule]" required>
               <template #right>
                 <span v-if="currencySymbol" class="suf">{{ currencySymbol }}</span>
               </template>

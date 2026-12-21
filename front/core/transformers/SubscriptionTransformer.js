@@ -38,7 +38,7 @@ export default class SubscriptionTransformer extends ApiTransformer {
       end_date: DateUtils.dateToString(get(data, 'end_date')) ?? undefined,
       extension_date: DateUtils.dateToString(get(data, 'extension_date')) ?? undefined,
       repeat_freq: get(data, 'repeat_freq'),
-      skip: parseInt(get(data, 'skip')) || 0,
+      skip: Math.max(0, parseInt(get(data, 'skip')) || 0),
       active: !!get(data, 'active'),
       notes: get(data, 'notes'),
     }

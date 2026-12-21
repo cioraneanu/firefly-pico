@@ -55,11 +55,6 @@
           <b>{{ split.budget ? Budget.getDisplayName(split.budget) : split.budget_name }}</b>
         </div>
 
-        <div v-if="profileStore.subscriptionsEnabled && (split.subscription || split.bill_name)">
-          <span class="k"><app-icon :icon="TablerIconConstants.subscription" :size="14" :stroke="2" />{{ $t('subscription') }}</span>
-          <b>{{ split.subscription ? Subscription.getDisplayName(split.subscription) : split.bill_name }}</b>
-        </div>
-
         <div v-if="profileStore.tagsEnabled && split.tags?.filter(Boolean).length">
           <span class="k"><app-icon :icon="TablerIconConstants.tag" :size="14" :stroke="2" />{{ $t('tags') }}</span>
           <span class="mx-chips justify-end" style="margin-top: 0">
@@ -67,9 +62,9 @@
           </span>
         </div>
 
-        <div v-if="split.subscription_name ?? split.bill_name">
-          <span class="k"><app-icon :icon="TablerIconConstants.recurringTransaction" :size="14" :stroke="2" />{{ $t('transaction.subscription') }}</span>
-          <b>{{ split.subscription_name ?? split.bill_name }}</b>
+        <div v-if="profileStore.subscriptionsEnabled && (split.subscription || split.subscription_name || split.bill_name)">
+          <span class="k"><app-icon :icon="TablerIconConstants.subscription" :size="14" :stroke="2" />{{ $t('subscription') }}</span>
+          <b>{{ split.subscription ? Subscription.getDisplayName(split.subscription) : (split.subscription_name ?? split.bill_name) }}</b>
         </div>
 
         <div v-for="field in getPopulatedExtraDateFields(split)" :key="field.code">

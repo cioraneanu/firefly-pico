@@ -15,7 +15,6 @@ export function useSubscriptionForm(options = {}) {
     routeList: RouteConstants.ROUTE_SUBSCRIPTION_LIST,
     routeForm: RouteConstants.ROUTE_SUBSCRIPTION_ID,
     model: new Subscription(),
-    resetFields: () => (fields.name.value = ''),
     ...options,
     // A saved subscription comes back without this month's expected/paid dates: refetch them
     onEvent: (event, payload) => {

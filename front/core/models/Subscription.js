@@ -1,9 +1,13 @@
 import BaseModel from '~/core/models/BaseModel'
 import { get } from 'lodash-es'
+import Currency from '~/core/models/Currency'
 import DateUtils from '~/core/utils/DateUtils'
+import { formatNumber } from '~/core/utils/NumberUtils'
 import SubscriptionTransformer from '~/core/transformers/SubscriptionTransformer.js'
 import SubscriptionRepository from '~/core/repository/SubscriptionRepository.js'
 import { getAverageAmount, getMonthlyCost, getMonthStatus, subscriptionRepeatFreq } from '~/core/utils/SubscriptionUtils.js'
+
+const repeatFreqList = Object.values(subscriptionRepeatFreq).map(({ code }) => ({ code, t: `subscription_page.repeat.${code}` }))
 
 export default class Subscription extends BaseModel {
   getTransformer() {
@@ -44,15 +48,19 @@ export default class Subscription extends BaseModel {
   }
 
   static getRepeatFreqList() {
-    return Object.values(subscriptionRepeatFreq).map(({ code }) => ({ code, t: `subscription_page.repeat.${code}` }))
+    return repeatFreqList
   }
 
   static getRepeatFreq(subscription) {
-    return this.getRepeatFreqList().find((item) => item.code === get(subscription, 'attributes.repeat_freq'))
+    return repeatFreqList.find((item) => item.code === get(subscription, 'attributes.repeat_freq'))
   }
 
   static getNextExpectedDate(subscription) {
     return DateUtils.autoToDate(get(subscription, 'attributes.next_expected_match'))
+  }
+
+  static getAmountFormatted(subscription) {
+    return formatNumber(this.getAverageAmount(subscription), Currency.getDecimalPlaces(get(subscription, 'attributes.currency')) ?? 2)
   }
 
   static getAverageAmount = getAverageAmount

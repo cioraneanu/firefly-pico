@@ -9,6 +9,7 @@ import RecurringTransaction from '~/core/models/RecurringTransaction'
 import Subscription from '~/core/models/Subscription'
 import Tag from '~/core/models/Tag'
 import { getExcludedTransactionUrl } from '~/core/utils/DashboardUtils'
+import { withoutDeleted } from '~/core/utils/DeleteUtils'
 import { formatNumberForDashboard } from '~/core/utils/NumberUtils'
 import { getReminders, subscriptionState } from '~/core/utils/SubscriptionUtils'
 
@@ -185,7 +186,7 @@ export function useDashboardSubscriptions() {
   const rows = computed(() => {
     // Past months count as fully passed, the current one up to today
     const today = min([new Date(), addDays(dashboardStore.dashboardDateEnd ?? new Date(), 1)])
-    return dashboardStore.dashboardSubscriptionList
+    return withoutDeleted(dashboardStore.dashboardSubscriptions)
       .filter(Subscription.isActive)
       .map((subscription) => ({ subscription, status: Subscription.getMonthStatus(subscription, today) }))
       .filter(({ status }) => status)
@@ -217,7 +218,7 @@ export function useDashboardSubscriptions() {
   }))
 
   const reminders = computed(() =>
-    getReminders(subscriptionStore.subscriptionList, new Date()).map((reminder) => ({
+    getReminders(withoutDeleted(subscriptionStore.subscriptionList), new Date()).map((reminder) => ({
       ...reminder,
       label: Subscription.getDisplayName(reminder.subscription),
       dateFormatted: DateUtils.dateToUI(reminder.date),

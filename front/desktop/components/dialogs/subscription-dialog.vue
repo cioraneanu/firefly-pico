@@ -11,11 +11,11 @@
     <d-field :label="$t('icon')">
       <d-icon-select v-model="form.icon" />
     </d-field>
-    <d-field :label="$t('subscription_page.amount_min')" :rules="[rule.required()]" :value="form.amountMin">
-      <d-input v-model="form.amountMin" type="number" step="0.01" class="max-w-50" />
+    <d-field :label="$t('subscription_page.amount_min')" :rules="[rule.required(), rule.positive()]" :value="form.amountMin">
+      <d-input v-model="form.amountMin" type="number" step="0.01" :suffix="Currency.getSymbol(form.currency)" class="max-w-50" />
     </d-field>
-    <d-field :label="$t('subscription_page.amount_max')" :rules="[rule.required(), form.amountMaxRule]" :value="form.amountMax">
-      <d-input v-model="form.amountMax" type="number" step="0.01" class="max-w-50" />
+    <d-field :label="$t('subscription_page.amount_max')" :rules="[rule.required(), rule.positive(), form.amountMaxRule]" :value="form.amountMax">
+      <d-input v-model="form.amountMax" type="number" step="0.01" :suffix="Currency.getSymbol(form.currency)" class="max-w-50" />
     </d-field>
     <d-field :label="$t('currency')">
       <d-currency-select v-model="form.currency" />
@@ -47,6 +47,7 @@
 <script setup>
 import { IconCoins } from '@tabler/icons-vue'
 import RouteConstants from '~/core/constants/RouteConstants'
+import Currency from '~/core/models/Currency'
 import Subscription from '~/core/models/Subscription'
 import { rule } from '~/core/utils/ValidationUtils'
 

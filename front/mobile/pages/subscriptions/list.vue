@@ -12,11 +12,11 @@
           <div class="mx-hero">
             <div class="mx-kpi">
               <small>{{ $t('subscription_page.per_month') }}</small>
-              <b class="mx-money">{{ formatAmount(monthly) }} {{ currencySymbol }}</b>
+              <b class="mx-money">{{ monthly }} {{ currencySymbol }}</b>
             </div>
             <div class="mx-total">
               <span>{{ $t('subscription_page.per_year') }}</span>
-              <b class="mx-money">{{ formatAmount(yearly) }} {{ currencySymbol }}</b>
+              <b class="mx-money">{{ yearly }} {{ currencySymbol }}</b>
             </div>
           </div>
         </app-card>
@@ -53,7 +53,6 @@ import Subscription from '~/core/models/Subscription.js'
 
 const subscriptionStore = useSubscriptionStore()
 const { monthly, yearly, currencySymbol } = useSubscriptionTotals()
-const formatAmount = (value) => +value.toFixed(2)
 
 const onEvent = (event, payload) => {
   if (event === 'onPostDelete') {
