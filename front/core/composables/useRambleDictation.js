@@ -16,6 +16,7 @@ const languageMap = {
   'zh-CN': LanguageConstants.LANGUAGE_CHINESE,
   el: LanguageConstants.LANGUAGE_GREEK,
   ar: LanguageConstants.LANGUAGE_ARABIC,
+  'ja-JP': LanguageConstants.LANGUAGE_JAPANESE,
 }
 
 export function useRambleDictation(rambleText) {
