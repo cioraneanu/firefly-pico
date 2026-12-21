@@ -62,9 +62,9 @@
           </span>
         </div>
 
-        <div v-if="split.subscription_name ?? split.bill_name">
-          <span class="k"><app-icon :icon="TablerIconConstants.recurringTransaction" :size="14" :stroke="2" />{{ $t('transaction.subscription') }}</span>
-          <b>{{ split.subscription_name ?? split.bill_name }}</b>
+        <div v-if="profileStore.subscriptionsEnabled && (split.subscription || split.subscription_name || split.bill_name)">
+          <span class="k"><app-icon :icon="TablerIconConstants.subscription" :size="14" :stroke="2" />{{ $t('subscription') }}</span>
+          <b>{{ split.subscription ? Subscription.getDisplayName(split.subscription) : (split.subscription_name ?? split.bill_name) }}</b>
         </div>
 
         <div v-for="field in getPopulatedExtraDateFields(split)" :key="field.code">
@@ -91,6 +91,7 @@
 import { IconArrowsSplit2 } from '@tabler/icons-vue'
 import Account from '~/core/models/Account.js'
 import Budget from '~/core/models/Budget.js'
+import Subscription from '~/core/models/Subscription.js'
 import Category from '~/core/models/Category.js'
 import Tag from '~/core/models/Tag.js'
 import DateUtils from '~/core/utils/DateUtils.js'
