@@ -15,7 +15,7 @@
         <span class="mx-lead sm"><app-icon :icon="Subscription.getIcon(row.subscription) ?? TablerIconConstants.subscription" :size="16" :stroke="2" /></span>
         <span class="mx-row__m">
           <span class="mx-row__t">{{ row.label }}</span>
-          <span class="mx-row__s">{{ getSubtitle(row) }}</span>
+          <span class="mx-row__s">{{ row.subtitle }}</span>
         </span>
         <span class="mx-row__r">
           <span class="mx-amt mx-money">{{ row.amount }} {{ currencySymbol }}</span>
@@ -49,10 +49,8 @@ import RouteConstants from '~/core/constants/RouteConstants.js'
 import TablerIconConstants from '~/core/constants/TablerIconConstants.js'
 import Subscription from '~/core/models/Subscription.js'
 
-const { t } = useI18n()
 const { rows, summary, reminders, currencySymbol, transactionsRoute } = useDashboardSubscriptions()
 
 const onGoToPayments = (subscription) => navigateTo(transactionsRoute(subscription))
 const onGoToSubscription = (subscription) => navigateTo(`${RouteConstants.ROUTE_SUBSCRIPTION_ID}/${subscription.id}`)
-const getSubtitle = (row) => [row.isOffSchedule ? t('dash_page.subscriptions_off_schedule') : row.dateFormatted, row.expected > 1 && `${row.paid}/${row.expected}`].filter(Boolean).join(' · ')
 </script>

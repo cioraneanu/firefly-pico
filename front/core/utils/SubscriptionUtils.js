@@ -1,8 +1,6 @@
 import { get, sortBy } from 'lodash-es'
 import { addDays, isAfter, isBefore, startOfDay } from 'date-fns'
 
-// Kept free of `~/` imports so it can be checked with plain node
-
 export const subscriptionRepeatFreq = {
   weekly: { code: 'weekly', perMonth: 52 / 12 },
   monthly: { code: 'monthly', perMonth: 1 },

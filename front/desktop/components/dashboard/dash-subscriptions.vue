@@ -10,7 +10,7 @@
         <d-tile :icon="Subscription.getIcon(row.subscription) ?? IconReceiptRefund" muted />
         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span class="truncate font-medium">{{ row.label }}</span>
-          <span class="truncate text-[13px] leading-[18px] text-dim">{{ getSubtitle(row) }}</span>
+          <span class="truncate text-[13px] leading-[18px] text-dim">{{ row.subtitle }}</span>
         </span>
         <span class="whitespace-nowrap text-right font-medium tabular-nums">{{ row.amount }} {{ currencySymbol }}</span>
         <d-badge :variant="stateVariant[row.state]" class="w-20">{{ $t(`subscription_page.state.${row.state}`) }}</d-badge>
@@ -48,5 +48,4 @@ const description = computed(() =>
     ? `${t('dash_page.subscriptions_paid_of', { paid: summary.value.paidCount, total: summary.value.expectedCount })} · ${summary.value.paidAmount} / ${summary.value.expectedAmount} ${currencySymbol.value}`
     : '',
 )
-const getSubtitle = (row) => [row.isOffSchedule ? t('dash_page.subscriptions_off_schedule') : row.dateFormatted, row.expected > 1 && `${row.paid}/${row.expected}`].filter(Boolean).join(' · ')
 </script>

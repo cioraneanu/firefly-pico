@@ -1,5 +1,5 @@
 <template>
-  <app-list-item :row-class="{ 'is-off': !isActive }" @on-edit="emit('onEdit', value)" @on-delete="emit('onDelete', value)">
+  <app-list-item :row-class="{ mid: true, 'is-off': !isActive }" @on-edit="emit('onEdit', value)" @on-delete="emit('onDelete', value)">
     <span class="mx-lead"><app-icon :icon="icon ?? TablerIconConstants.subscription" :size="18" :stroke="2" /></span>
     <span class="mx-row__m">
       <span class="mx-row__t">{{ displayName }}</span>

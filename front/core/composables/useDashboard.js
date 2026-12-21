@@ -172,6 +172,7 @@ export function useDashboardSummary() {
 export function useDashboardSubscriptions() {
   const dashboardStore = useDashboardStore()
   const subscriptionStore = useSubscriptionStore()
+  const { t } = useI18n()
   const { toDashboardCurrency, currencySymbol } = useSubscriptionTotals()
   const stateOrder = { [subscriptionState.missed]: 0, [subscriptionState.due]: 1, [subscriptionState.paid]: 2 }
 
@@ -185,18 +186,20 @@ export function useDashboardSubscriptions() {
     // Past months count as fully passed, the current one up to today
     const today = min([new Date(), addDays(dashboardStore.dashboardDateEnd ?? new Date(), 1)])
     return dashboardStore.dashboardSubscriptionList
+      .filter(Subscription.isActive)
       .map((subscription) => ({ subscription, status: Subscription.getMonthStatus(subscription, today) }))
       .filter(({ status }) => status)
       .map(({ subscription, status }) => {
         const average = toDashboardCurrency(Subscription.getAverageAmount(subscription), Subscription.getCurrencyCode(subscription))
         const paidAmount = getPaidAmount(subscription, get(subscription, 'attributes.paid_dates') ?? [], average)
         const expectedAmount = average * status.expected
+        // Paid rows have no next date this month: show when it was due
+        const dateFormatted = DateUtils.dateToUI(status.nextDate ?? DateUtils.autoToDate((get(subscription, 'attributes.pay_dates') ?? []).at(-1)))
         return {
           ...status,
           subscription,
           label: Subscription.getDisplayName(subscription),
-          // Paid rows have no next date this month: show when it was due
-          dateFormatted: DateUtils.dateToUI(status.nextDate ?? DateUtils.autoToDate((get(subscription, 'attributes.pay_dates') ?? []).at(-1))),
+          subtitle: [status.isOffSchedule ? t('dash_page.subscriptions_off_schedule') : dateFormatted, status.expected > 1 && `${status.paid}/${status.expected}`].filter(Boolean).join(' · '),
           paidAmount,
           expectedAmount,
           amount: formatNumberForDashboard(status.expected ? expectedAmount : paidAmount),
