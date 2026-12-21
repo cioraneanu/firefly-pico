@@ -1,5 +1,5 @@
 import { setDefaultOptions } from 'date-fns'
-import { ro, enUS, zhCN, it, ptBR, de, fr, pl, ru, es, ko, el, ar, ja } from 'date-fns/locale'
+import { ro, enUS, zhCN, it, ptBR, de, fr, pl, ru, es, ko, el, ar, ja, vi } from 'date-fns/locale'
 import { languageCode } from '~/i18n/index.js'
 
 export default defineNuxtPlugin((nuxtApp) => {
@@ -30,6 +30,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         [languageCode.greek]: el,
         [languageCode.arabic]: ar,
         [languageCode.japanese]: ja,
+        [languageCode.vietnamese]: vi,
       }
       let dateFnsLocale = dateFnsLocaleDictionary[newValue] || enUS
 
