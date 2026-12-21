@@ -906,6 +906,7 @@
     "skip_description": "결제 사이에 건너뛸 기간 수, 예: 1 = 한 기간 걸러",
     "end_date": "종료일",
     "extension_date": "갱신일",
+    "clear_date": "Firefly III에서 이 날짜를 삭제하세요.",
     "extension_date_description": "계약 해지 또는 갱신 마감일",
     "active": "활성",
     "repeat": {

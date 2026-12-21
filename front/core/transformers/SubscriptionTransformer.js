@@ -34,8 +34,9 @@ export default class SubscriptionTransformer extends ApiTransformer {
       amount_max: String(get(data, 'amount_max') ?? ''),
       currency_id: get(data, 'currency.id'),
       date: DateUtils.dateToString(get(data, 'date')),
-      end_date: DateUtils.dateToString(get(data, 'end_date')),
-      extension_date: DateUtils.dateToString(get(data, 'extension_date')),
+      // Firefly rejects null dates on update, so omit them from the JSON payload.
+      end_date: DateUtils.dateToString(get(data, 'end_date')) ?? undefined,
+      extension_date: DateUtils.dateToString(get(data, 'extension_date')) ?? undefined,
       repeat_freq: get(data, 'repeat_freq'),
       skip: parseInt(get(data, 'skip')) || 0,
       active: !!get(data, 'active'),

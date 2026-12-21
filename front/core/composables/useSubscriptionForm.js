@@ -41,12 +41,15 @@ export function useSubscriptionForm(options = {}) {
 
   watch(fields.name, (value) => (fields.name.value = LanguageUtils.formatName(value)))
 
+  // Firefly rejects null on update and keeps the previous date if the field is omitted.
+  const dateRules = (field) => (subscriptionStore.subscriptionDictionary[form.itemId.value]?.attributes[field] ? [{ required: true, message: t('subscription_page.clear_date') }] : [])
   const amountMaxRule = { validator: (value) => Number(value) >= Number(fields.amountMin.value), message: t('subscription_page.amount_max_too_low') }
   const transactionsRoute = computed(() => `${RouteConstants.ROUTE_TRANSACTION_LIST}?${TransactionFilterUtils.filters.subscription.toUrl(form.item.value)}`)
 
   return {
     ...form,
     ...fields,
+    dateRules,
     amountMaxRule,
     transactionsRoute,
   }

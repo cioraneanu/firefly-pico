@@ -906,6 +906,7 @@
     "skip_description": "Periodos a saltar entre pagos, p. ej. 1 = un periodo sí y otro no",
     "end_date": "Fecha de fin",
     "extension_date": "Fecha de renovación",
+    "clear_date": "Elimina esta fecha en Firefly III.",
     "extension_date_description": "Último día para cancelar o renovar el contrato",
     "active": "Activa",
     "repeat": {

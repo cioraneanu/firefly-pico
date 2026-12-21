@@ -8,6 +8,7 @@ import { useCategoryStore } from '~/core/stores/categoryStore'
 import { useTagStore } from '~/core/stores/tagStore'
 import { useBudgetStore } from '~/core/stores/budgetStore'
 import { usePiggyBankStore } from '~/core/stores/piggyBankStore'
+import { getBillId } from '~/core/utils/SubscriptionUtils'
 import { useSubscriptionStore } from '~/core/stores/subscriptionStore'
 import { useCurrencyStore } from '~/core/stores/currencyStore'
 import Transaction from '~/core/models/Transaction'
@@ -67,7 +68,6 @@ export default class TransactionTransformer extends ApiTransformer {
 
   static transformToApi(item) {
     const profileStore = useProfileStore()
-    const subscriptionDictionary = useSubscriptionStore().subscriptionDictionary
     const id = get(item, 'id')
 
     const transactions = item.attributes.transactions.map((transaction) => {
@@ -104,8 +104,7 @@ export default class TransactionTransformer extends ApiTransformer {
 
       // Only touch the link while subscriptions are on, and keep a link to a subscription this device doesn't know
       if (profileStore.subscriptionsEnabled) {
-        const billId = get(transaction, 'bill_id')
-        newItem.bill_id = get(transaction, 'subscription.id') ?? (billId && !subscriptionDictionary[billId] ? billId : null)
+        newItem.bill_id = getBillId(transaction.subscription, transaction.bill_id)
       }
 
       const piggyBankId = get(transaction, 'piggyBank.id')

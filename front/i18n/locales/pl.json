@@ -906,6 +906,7 @@
     "skip_description": "Okresy pomijane między płatnościami, np. 1 = co drugi okres",
     "end_date": "Data zakończenia",
     "extension_date": "Data przedłużenia",
+    "clear_date": "Usuń tę datę w Firefly III.",
     "extension_date_description": "Ostatni dzień na rezygnację lub przedłużenie umowy",
     "active": "Aktywna",
     "repeat": {

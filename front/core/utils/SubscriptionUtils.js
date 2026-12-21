@@ -16,6 +16,11 @@ export const subscriptionState = { paid: 'paid', due: 'due', missed: 'missed' }
 // Dates read back from localStorage are ISO strings
 const toDate = (date) => (date ? new Date(date) : null)
 
+// A missing lookup leaves the selection undefined. Only an explicit clear sets it to null.
+export function getBillId(subscription, originalId) {
+  return subscription === undefined ? (originalId ?? null) : (subscription?.id ?? null)
+}
+
 export function getAverageAmount(subscription) {
   const amountMin = parseFloat(get(subscription, 'attributes.amount_min')) || 0
   const amountMax = parseFloat(get(subscription, 'attributes.amount_max')) || 0

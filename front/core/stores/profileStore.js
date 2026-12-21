@@ -75,7 +75,7 @@ export const useProfileStore = defineStore('profile', () => {
 
   const heroIcons = useLocalStorage('heroIcons', [transactionListHeroIcon.tags, transactionListHeroIcon.account])
 
-  const budgetsEnabled = useLocalStorage('budgetsEnabled', false)
+  const budgetsEnabled = useLocalStorage('budgetsEnabled', true)
   const categoriesEnabled = useLocalStorage('categoriesEnabled', true)
   const tagsEnabled = useLocalStorage('tagsEnabled', true)
   const piggyBanksEnabled = useLocalStorage('piggyBanksEnabled', false)

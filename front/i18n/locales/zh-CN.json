@@ -906,6 +906,7 @@
     "skip_description": "两次付款之间跳过的周期数，例如 1 = 每隔一个周期",
     "end_date": "结束日期",
     "extension_date": "续约日期",
+    "clear_date": "请在 Firefly III 中清除此日期。",
     "extension_date_description": "取消或续约的最后一天",
     "active": "启用",
     "repeat": {

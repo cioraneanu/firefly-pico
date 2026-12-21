@@ -4,6 +4,7 @@ import { useAccountStore } from '~/core/stores/accountStore'
 import { useCategoryStore } from '~/core/stores/categoryStore'
 import { useTagStore } from '~/core/stores/tagStore'
 import { useBudgetStore } from '~/core/stores/budgetStore'
+import { getBillId } from '~/core/utils/SubscriptionUtils'
 import { useSubscriptionStore } from '~/core/stores/subscriptionStore'
 import { useProfileStore } from '~/core/stores/profileStore'
 import Transaction from '~/core/models/Transaction'
@@ -62,10 +63,7 @@ export default class TransactionTemplateTransformer extends ApiTransformer {
       budget_id: get(item, 'budget.id'),
       tags: (item.tags ?? []).map((item) => item.id),
       type: get(transactionType, 'fireflyCode'),
-      // Left out while subscriptions are off, and a link to a subscription this device doesn't know stays
-      ...(useProfileStore().subscriptionsEnabled
-        ? { bill_id: get(item, 'subscription.id') ?? (item.bill_id && !useSubscriptionStore().subscriptionDictionary[item.bill_id] ? item.bill_id : null) }
-        : {}),
+      bill_id: useProfileStore().subscriptionsEnabled ? getBillId(item.subscription, item.bill_id) : undefined,
     }
   }
 }

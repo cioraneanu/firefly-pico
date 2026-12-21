@@ -90,7 +90,7 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
     notes.value = transactionTemplate.notes
     tags.value = transactionTemplate.tags
     budget.value = transactionTemplate.budget
-    subscription.value = transactionTemplate.subscription ?? null
+    subscription.value = useSubscriptionStore().subscriptionDictionary[transactionTemplate.bill_id] ?? transactionTemplate.subscription ?? null
   }
 
   // Picking a subscription fills in its expected amount when none is typed yet

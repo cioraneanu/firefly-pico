@@ -906,6 +906,7 @@
     "skip_description": "Periodi da saltare tra i pagamenti, es. 1 = un periodo sì e uno no",
     "end_date": "Data di fine",
     "extension_date": "Data di rinnovo",
+    "clear_date": "Rimuovi questa data in Firefly III.",
     "extension_date_description": "Ultimo giorno per disdire o rinnovare il contratto",
     "active": "Attivo",
     "repeat": {

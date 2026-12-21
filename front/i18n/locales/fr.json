@@ -906,6 +906,7 @@
     "skip_description": "Périodes à sauter entre deux paiements, ex. 1 = une période sur deux",
     "end_date": "Date de fin",
     "extension_date": "Date de reconduction",
+    "clear_date": "Supprimez cette date dans Firefly III.",
     "extension_date_description": "Dernier jour pour résilier ou reconduire le contrat",
     "active": "Actif",
     "repeat": {

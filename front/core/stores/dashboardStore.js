@@ -1,13 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { StorageSerializers, useLocalStorage } from '@vueuse/core'
-import { startOfMonth, subMonths, getDate, differenceInDays, setDate, addMonths, subDays, startOfDay } from 'date-fns'
+import { startOfMonth, subMonths, getDate, isSameDay, setDate, addMonths, subDays, startOfDay } from 'date-fns'
 import { useProfileStore } from '~/core/stores/profileStore'
-import { useAppStore } from '~/core/stores/appStore'
-import { useAccountStore } from '~/core/stores/accountStore'
-import { useCategoryStore } from '~/core/stores/categoryStore'
-import { useTemplateStore } from '~/core/stores/templateStore'
-import { useCurrencyStore } from '~/core/stores/currencyStore'
 import { useBudgetStore } from '~/core/stores/budgetStore'
 import { usePiggyBankStore } from '~/core/stores/piggyBankStore'
 import { useRecurringTransactionStore } from '~/core/stores/recurringTransactionStore'
@@ -24,13 +19,10 @@ import TransactionRepository from '~/core/repository/TransactionRepository'
 import TransactionTransformer from '~/core/transformers/TransactionTransformer'
 import SubscriptionRepository from '~/core/repository/SubscriptionRepository'
 import SubscriptionTransformer from '~/core/transformers/SubscriptionTransformer'
-import Tag from '~/core/models/Tag.js'
 import DateUtils from '~/core/utils/DateUtils.js'
 import { getExcludedTransactionFilters } from '~/core/utils/DashboardUtils.js'
 
 export const useDashboardStore = defineStore('dashboard', () => {
-  const accountStore = useAccountStore()
-  const currencyStore = useCurrencyStore()
   const budgetStore = useBudgetStore()
   const profileStore = useProfileStore()
 
@@ -109,12 +101,18 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   // Firefly fills in the expected and paid dates of the selected month; a newer request wins over a slower older one
-  async function fetchSubscriptionsForInterval() {
-    if (!useProfileStore().subscriptionsEnabled) {
+  async function fetchSubscriptionsForInterval(currentMonthRequest) {
+    const request = ++subscriptionsRequest
+    if (!profileStore.subscriptionsEnabled) {
       dashboardSubscriptionList.value = []
       return
     }
-    const request = ++subscriptionsRequest
+    if (isSameDay(dashboardDateStart.value, startOfMonth(new Date()))) {
+      const subscriptionStore = useSubscriptionStore()
+      await (currentMonthRequest ?? subscriptionStore.fetchSubscriptions())
+      if (request === subscriptionsRequest) dashboardSubscriptionList.value = subscriptionStore.subscriptionList
+      return
+    }
     const filters = [
       { field: 'start', value: DateUtils.dateToString(dashboardDateStart.value) },
       { field: 'end', value: DateUtils.dateToString(dashboardDateEnd.value) },
@@ -129,6 +127,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     const budgetStore = useBudgetStore()
     const piggyBankStore = usePiggyBankStore()
     const recurringTransactionStore = useRecurringTransactionStore()
+    const currentMonthRequest = useSubscriptionStore().fetchSubscriptions()
 
     await Promise.all([
       fetchDashboardAccounts(),
@@ -138,13 +137,12 @@ export const useDashboardStore = defineStore('dashboard', () => {
       budgetStore.fetchBudgets(),
       piggyBankStore.fetchPiggyBanks(),
       recurringTransactionStore.fetchRecurringTransactions(),
-      useSubscriptionStore().fetchSubscriptions(),
-      fetchSubscriptionsForInterval(),
+      currentMonthRequest,
+      fetchSubscriptionsForInterval(currentMonthRequest),
     ])
   }
 
   async function fetchDashboardAccounts() {
-    const currencyStore = useCurrencyStore()
     isLoadingDashboardAccounts.value = true
     let filters = [{ field: 'date', value: DateUtils.dateToString(dashboardDateEnd.value) }]
     let list = await new AccountRepository().getAllWithMerge({ filters })

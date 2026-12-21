@@ -906,6 +906,7 @@
     "skip_description": "Zu überspringende Perioden zwischen Zahlungen, z. B. 1 = jede zweite Periode",
     "end_date": "Enddatum",
     "extension_date": "Verlängerungsdatum",
+    "clear_date": "Entferne dieses Datum in Firefly III.",
     "extension_date_description": "Letzter Tag zum Kündigen oder Verlängern",
     "active": "Aktiv",
     "repeat": {

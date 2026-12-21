@@ -29,10 +29,10 @@
     <d-field :label="$t('subscription_page.skip')" :hint="$t('subscription_page.skip_description')">
       <d-input v-model="form.skip" type="number" min="0" step="1" class="max-w-50" />
     </d-field>
-    <d-field :label="$t('subscription_page.end_date')">
+    <d-field :label="$t('subscription_page.end_date')" :rules="form.dateRules('end_date')" :value="form.endDate">
       <d-date v-model="form.endDate" clearable />
     </d-field>
-    <d-field :label="$t('subscription_page.extension_date')" :hint="$t('subscription_page.extension_date_description')">
+    <d-field :label="$t('subscription_page.extension_date')" :rules="form.dateRules('extension_date')" :value="form.extensionDate" :hint="$t('subscription_page.extension_date_description')">
       <d-date v-model="form.extensionDate" clearable />
     </d-field>
     <d-field :label="$t('subscription_page.active')">

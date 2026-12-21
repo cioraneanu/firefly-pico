@@ -906,6 +906,7 @@
     "skip_description": "Perioade sărite între plăți, ex. 1 = o perioadă da, una nu",
     "end_date": "Data de sfârșit",
     "extension_date": "Data prelungirii",
+    "clear_date": "Șterge această dată în Firefly III.",
     "extension_date_description": "Ultima zi pentru anulare sau prelungire",
     "active": "Activ",
     "repeat": {

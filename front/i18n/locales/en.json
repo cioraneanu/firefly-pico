@@ -906,6 +906,7 @@
     "skip_description": "Periods to skip between payments, e.g. 1 = every other period",
     "end_date": "End date",
     "extension_date": "Extension date",
+    "clear_date": "Remove this date in Firefly III.",
     "extension_date_description": "Last day to cancel or extend the contract",
     "active": "Active",
     "repeat": {

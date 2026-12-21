@@ -7,10 +7,13 @@ import { withoutDeleted } from '~/core/utils/DeleteUtils'
 export function useSubscriptionTotals() {
   const subscriptionStore = useSubscriptionStore()
   const dashboardStore = useDashboardStore()
+  const currencyStore = useCurrencyStore()
+  const currency = computed(() => dashboardStore.dashboardCurrency ?? currencyStore.defaultCurrency)
 
   // Without an exchange rate the amount can't be converted: leave it out instead of turning every total into NaN
   const toDashboardCurrency = (amount, currencyCode) => {
-    const converted = currencyCode === dashboardStore.dashboardCurrencyCode ? amount : convertCurrency(amount, currencyCode, dashboardStore.dashboardCurrencyCode)
+    const target = Currency.getCode(currency.value)
+    const converted = currencyCode === target ? amount : convertCurrency(amount, currencyCode, target)
     return Number.isFinite(converted) ? converted : 0
   }
 
@@ -20,7 +23,7 @@ export function useSubscriptionTotals() {
       .reduce((sum, subscription) => sum + toDashboardCurrency(Subscription.getMonthlyCost(subscription), Subscription.getCurrencyCode(subscription)), 0),
   )
   const yearly = computed(() => monthly.value * 12)
-  const currencySymbol = computed(() => Currency.getSymbol(dashboardStore.dashboardCurrency))
+  const currencySymbol = computed(() => Currency.getSymbol(currency.value) ?? '')
 
   return { monthly, yearly, currencySymbol, toDashboardCurrency }
 }

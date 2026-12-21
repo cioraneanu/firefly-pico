@@ -9,6 +9,7 @@ import RecurringTransaction from '~/core/models/RecurringTransaction.js'
 import { useAccountStore } from '~/core/stores/accountStore'
 import { useCategoryStore } from '~/core/stores/categoryStore'
 import { useBudgetStore } from '~/core/stores/budgetStore'
+import { getBillId } from '~/core/utils/SubscriptionUtils'
 import { useSubscriptionStore } from '~/core/stores/subscriptionStore'
 import { useProfileStore } from '~/core/stores/profileStore'
 import { useTagStore } from '~/core/stores/tagStore'
@@ -134,7 +135,7 @@ export default class RecurringTransactionTransformer extends ApiTransformer {
     const currencyId = get(Account.getCurrency(amountAccount), 'id')
     const categoryId = get(data, 'category.id')
     const budgetId = get(data, 'budget.id')
-    const subscriptionId = get(data, 'subscription.id')
+    const subscription = get(data, 'subscription')
 
     let transaction = {
       description: get(data, 'description') || get(data, 'title', ''),
@@ -153,10 +154,8 @@ export default class RecurringTransactionTransformer extends ApiTransformer {
     if ((budgetId || isUpdate) && useProfileStore().budgetsEnabled) {
       transaction.budget_id = budgetId ?? null
     }
-    // Keep a link to a subscription this device doesn't know, like transactions do
-    const billId = get(data, 'transactions.0.bill_id')
-    if ((subscriptionId || isUpdate) && useProfileStore().subscriptionsEnabled) {
-      transaction.bill_id = subscriptionId ?? (billId && !useSubscriptionStore().subscriptionDictionary[billId] ? billId : null)
+    if ((subscription || isUpdate) && useProfileStore().subscriptionsEnabled) {
+      transaction.bill_id = getBillId(subscription, get(data, 'transactions.0.bill_id'))
     }
 
     let tags = (get(data, 'tags') ?? []).map((tag) => Tag.getDisplayNameEllipsized(tag))

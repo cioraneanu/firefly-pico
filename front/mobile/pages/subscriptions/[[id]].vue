@@ -41,8 +41,8 @@
           <app-field v-model="skip" name="skip" type="digit" :label="$t('subscription_page.skip')" :description="$t('subscription_page.skip_description')" />
 
           <div class="mx-2">
-            <app-date v-model="endDate" :label="$t('subscription_page.end_date')" />
-            <app-date v-model="extensionDate" :label="$t('subscription_page.extension_date')" />
+            <app-date v-model="endDate" name="endDate" :rules="dateRules('end_date')" :label="$t('subscription_page.end_date')" />
+            <app-date v-model="extensionDate" name="extensionDate" :rules="dateRules('extension_date')" :label="$t('subscription_page.extension_date')" />
           </div>
           <div class="mx-d">{{ $t('subscription_page.extension_date_description') }}</div>
 
@@ -88,6 +88,7 @@ const {
   active,
   notes,
   transactionsRoute,
+  dateRules,
   amountMaxRule,
 } = useSubscriptionForm()
 
