@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+<a href="https://cioraneanu.github.io/firefly-pico">Live demo</a>
+·
 <a href="https://cioraneanu.github.io/firefly-pico-docs">Documentation</a>
 ·
 <a href="https://cioraneanu.github.io/firefly-pico-docs/installation/docker">Installation</a>
