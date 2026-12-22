@@ -15,6 +15,9 @@ import { useRecurringTransactionStore } from '~/core/stores/recurringTransaction
 import { useSubscriptionStore } from '~/core/stores/subscriptionStore'
 import { translate } from '~/plugins/plugin-i18n.js'
 
+// A quote inside the text would end it
+const quote = (text) => `"${text.replaceAll('"', '\\"')}"`
+
 export default {
   /*
     - bagKey = property inside the filters ref where to get the value from
@@ -66,14 +69,22 @@ export default {
     },
     tag: {
       bagKey: 'tag',
-      filter: (item) => `tag_is:"${Tag.getDisplayName(item)}"`,
+      filter: (item) => `tag_is:${quote(Tag.getDisplayName(item))}`,
       display: (item) => `Tag: ${Tag.getDisplayNameEllipsized(item)}`,
       toUrl: (item) => `tag_id=${item.id}`,
       fromUrl: () => useTagStore().tagDictionaryById[useRoute().query?.tag_id],
     },
+    // Firefly wants every tag_is to match on the same split, so an event combines with a tag
+    event: {
+      bagKey: 'event',
+      filter: (item) => `tag_is:${quote(Tag.getDisplayName(item))}`,
+      display: (item) => `${translate('event')}: ${Tag.getDisplayNameEllipsized(item)}`,
+      toUrl: (item) => `event_id=${item.id}`,
+      fromUrl: () => useTagStore().tagDictionaryById[useRoute().query?.event_id],
+    },
     excludeTag: {
       bagKey: 'excludedTag',
-      filter: (item) => `-tag_is:"${Tag.getDisplayName(item)}"`,
+      filter: (item) => `-tag_is:${quote(Tag.getDisplayName(item))}`,
       display: (item) => `- Tag: ${Tag.getDisplayNameEllipsized(item)}`,
       toUrl: (item) => `exclude_tag_id=${item.id}`,
       fromUrl: () => useTagStore().tagDictionaryById[useRoute().query?.exclude_tag_id],

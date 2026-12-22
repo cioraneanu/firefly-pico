@@ -23,7 +23,7 @@ export const DesktopUI = {
     return { close }
   },
 
-  confirm: (title, message) => new Promise((resolve) => (confirmState.value = { title, message, resolve })),
+  confirm: (title, message, { confirmText = null, danger = true } = {}) => new Promise((resolve) => (confirmState.value = { title, message, confirmText, danger, resolve })),
 }
 
 export const useDesktopUI = () => ({ toasts, confirmState })

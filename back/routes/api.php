@@ -6,6 +6,7 @@ use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\CustomIconController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\FireflyProxyController;
 use App\Http\Controllers\PiggyBankController;
 use App\Http\Controllers\ProfileController;
@@ -52,6 +53,7 @@ RouteUtils::makeCRUD("recurrences", RecurrenceController::class);
 RouteUtils::makeCRUD("bills", SubscriptionController::class);
 RouteUtils::makeCRUD("tags", TagController::class);
 Route::post("tags/{id}/total", [TagController::class, 'computeTotal'])->where('id', '[0-9]+');
+Route::get("events/{id}/summary", [EventController::class, 'getSummary'])->where('id', '[0-9]+');
 
 // RouteUtils::makeCRUD("currencies", CurrencyController::class);
 

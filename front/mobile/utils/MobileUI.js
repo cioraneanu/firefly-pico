@@ -5,5 +5,5 @@ export default {
 
   saved: () => useMobileFeedback().flashSaved(),
 
-  confirm: (title, message) => useMobileFeedback().askConfirm(title, message),
+  confirm: (title, message, options) => useMobileFeedback().askConfirm(title, message, options),
 }

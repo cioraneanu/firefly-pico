@@ -13,6 +13,5 @@ export default defineNuxtPlugin((nuxtApp) => {
   )
 })
 
-
 // Useful if we need translations in plain JS files (no components or composables)
-export const translate = (key) => useNuxtApp()?.$i18n?.t(key)
+export const translate = (...args) => useNuxtApp()?.$i18n?.t(...args)

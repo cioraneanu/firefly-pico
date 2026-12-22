@@ -63,7 +63,8 @@ export default class Tag extends BaseModel {
     while (tagParentId) {
       let parentTag = tagStore.tagDictionaryById[tagParentId]
 
-      if (parentTag) {
+      // An event is not a parent for grouping or auto-selecting tags, even if its children still point to it
+      if (parentTag && !tagStore.isEvent(parentTag)) {
         result.push(parentTag)
       }
       tagParentId = get(parentTag, 'attributes.parent_id')

@@ -78,9 +78,14 @@ export const useProfileStore = defineStore('profile', () => {
   const budgetsEnabled = useLocalStorage('budgetsEnabled', true)
   const categoriesEnabled = useLocalStorage('categoriesEnabled', true)
   const tagsEnabled = useLocalStorage('tagsEnabled', true)
+  const eventsEnabled = useLocalStorage('eventsEnabled', true)
   const piggyBanksEnabled = useLocalStorage('piggyBanksEnabled', false)
   const recurringTransactionsEnabled = useLocalStorage('recurringTransactionsEnabled', true)
   const subscriptionsEnabled = useLocalStorage('subscriptionsEnabled', false)
+
+  // The event preselected on new transactions, until a date (yyyy-MM-dd) or, without one, until it is unpinned
+  const pinnedEventId = useLocalStorage('pinnedEventId', null, { serializer: StorageSerializers.string })
+  const pinnedEventUntil = useLocalStorage('pinnedEventUntil', null, { serializer: StorageSerializers.string })
 
   const dashboard = reactive({
     firstDayOfMonth: useLocalStorage('firstDayOfMonth', 1),
@@ -116,6 +121,8 @@ export const useProfileStore = defineStore('profile', () => {
     // $patch deep-merges objects and never drops keys: the profile's overrides replace the current ones
     if (profile) {
       exchangeRateOverrides.value = profile.settings?.exchangeRateOverrides ?? {}
+      pinnedEventId.value = profile.settings?.pinnedEventId ?? null
+      pinnedEventUntil.value = profile.settings?.pinnedEventUntil ?? null
     }
   }
 
@@ -230,6 +237,9 @@ export const useProfileStore = defineStore('profile', () => {
     budgetsEnabled,
     categoriesEnabled,
     tagsEnabled,
+    eventsEnabled,
+    pinnedEventId,
+    pinnedEventUntil,
     piggyBanksEnabled,
     recurringTransactionsEnabled,
     subscriptionsEnabled,

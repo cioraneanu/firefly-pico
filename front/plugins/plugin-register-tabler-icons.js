@@ -8,6 +8,7 @@ import {
   IconCategory,
   IconCoin,
   IconCoins,
+  IconConfetti,
   IconCreditCard,
   IconDelta,
   IconDeviceDesktopAnalytics,
@@ -100,6 +101,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.component('IconCreditCard', IconCreditCard)
   nuxtApp.vueApp.component('IconDeviceDesktopAnalytics', IconDeviceDesktopAnalytics)
   nuxtApp.vueApp.component('IconCoins', IconCoins)
+  nuxtApp.vueApp.component('IconConfetti', IconConfetti)
   nuxtApp.vueApp.component('IconRefresh', IconRefresh)
   nuxtApp.vueApp.component('IconCategory', IconCategory)
   nuxtApp.vueApp.component('IconCoin', IconCoin)

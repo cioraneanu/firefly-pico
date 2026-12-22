@@ -3,6 +3,7 @@
     <div class="mx-row" :class="rowClass" role="button" tabindex="0" v-on="tapGuard" @click="onEdit" @keydown.enter="onEdit">
       <slot />
     </div>
+    <slot name="actions" />
     <button v-if="clonable" type="button" class="mx-swipe__del mx-swipe__clone" :aria-label="$t('clone')" @click.stop="onClone">
       <app-icon :icon="IconCopy" :size="18" :stroke="2" />
       <span>{{ $t('clone') }}</span>

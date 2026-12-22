@@ -30,6 +30,9 @@ export default [
   { path: '/accounts/:id?', component: () => import('./pages/accounts.vue') },
   { path: '/budgets/:id?', component: () => import('./pages/budgets.vue') },
   { path: '/piggy-banks/:id?', component: () => import('./pages/piggy-banks.vue') },
+  // The list with the create dialog (/events), and one event with its edit dialog (/events/42/edit)
+  { path: '/events/:id(list)?', component: () => import('./pages/events.vue') },
+  { path: '/events/:id(\\d+)/:action(edit)?', component: () => import('./pages/event.vue') },
   { path: '/subscriptions/:id?', component: () => import('./pages/subscriptions.vue') },
   { path: '/transaction-templates/:id?', component: () => import('./pages/templates.vue') },
   { path: '/recurring-transactions/:id?', component: () => import('./pages/recurring.vue') },

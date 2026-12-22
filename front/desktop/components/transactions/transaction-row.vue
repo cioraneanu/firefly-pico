@@ -29,12 +29,14 @@
     <span v-if="isEditable" class="flex min-w-0 flex-col gap-1">
       <d-category-select v-if="profileStore.categoriesEnabled" v-model="edit.category" />
       <d-tag-select v-if="profileStore.tagsEnabled" v-model="edit.tags" multiple />
+      <d-event-select v-if="profileStore.eventsEnabled" v-model="edit.event" />
     </span>
     <span v-else class="flex min-w-0 flex-wrap gap-1">
       <d-chip v-for="category in isVisible(transactionListField.category) ? categories : []" :key="category.id" :icon="Category.getIcon(category) ?? IconCategory">{{
         Category.getDisplayName(category)
       }}</d-chip>
       <d-chip v-for="tag in isVisible(transactionListField.tags) ? visibleTags.filter(Boolean) : []" :key="tag.id" :icon="Tag.getIcon(tag) ?? IconTag">{{ Tag.getDisplayName(tag) }}</d-chip>
+      <d-chip v-for="event in isVisible(transactionListField.event) ? events : []" :key="event.id" :icon="Tag.getIcon(event) ?? IconConfetti">{{ Tag.getDisplayName(event) }}</d-chip>
       <d-chip v-if="budget && isVisible(transactionListField.budget)" :icon="IconBasket">{{ Budget.getDisplayName(budget) }}</d-chip>
     </span>
     <span class="flex flex-col items-end">
@@ -67,6 +69,7 @@ import {
   IconBasket,
   IconCategory,
   IconCoins,
+  IconConfetti,
   IconCopy,
   IconCreditCard,
   IconLoader2,
@@ -84,8 +87,9 @@ import Category from '~/core/models/Category'
 import Tag from '~/core/models/Tag'
 import Transaction from '~/core/models/Transaction'
 
-// editing: the table's edit mode, description / category / tags / amount become inputs that save on change
-const props = defineProps({ value: Object, editing: Boolean })
+// editing: the table's edit mode, description / category / tags / event / amount become inputs that save on change
+// actions: extra menu items of the list the row is in
+const props = defineProps({ value: Object, editing: Boolean, actions: { type: Array, default: () => [] } })
 const emit = defineEmits(['delete', 'saved'])
 const { t } = useI18n()
 
@@ -100,6 +104,7 @@ const {
   hasAttachments,
   categories,
   tags,
+  events,
   budget,
   visibleTags,
   transactionAmount,
@@ -131,6 +136,7 @@ const menu = computed(() =>
       icon: IconTemplate,
       action: () => navigateTo(`${RouteConstants.ROUTE_TRANSACTION_TEMPLATE_ID}?transaction_id=${props.value.id}`),
     },
+    ...props.actions,
     { label: t('delete'), icon: IconTrash, danger: true, action: () => emit('delete', props.value) },
   ].filter(Boolean),
 )

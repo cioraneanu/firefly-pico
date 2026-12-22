@@ -1,4 +1,4 @@
-import { cloneDeep, get } from 'lodash-es'
+import { get } from 'lodash-es'
 import RouteConstants from '~/core/constants/RouteConstants'
 import Tag from '~/core/models/Tag'
 import TagRepository from '~/core/repository/TagRepository'
@@ -10,12 +10,7 @@ export function useTagForm(options = {}) {
   const profileStore = useProfileStore()
   const { t } = useI18n()
 
-  const fetchItem = () => {
-    const tag = cloneDeep(tagStore.tagDictionaryById[useRoute().params.id])
-    const parentId = get(tag, 'attributes.parent_id')
-    if (parentId) tag.attributes.parentTag = tagStore.tagDictionaryById[parentId]
-    form.item.value = tag
-  }
+  const fetchItem = () => (form.item.value = tagStore.getEditableTag(useRoute().params.id))
 
   const onEvent = (event, payload) => {
     const [saved, ...others] = tagStore.tagList
@@ -48,6 +43,10 @@ export function useTagForm(options = {}) {
 
   const transactionsRoute = computed(() => `${RouteConstants.ROUTE_TRANSACTION_LIST}?${TransactionFilterUtils.filters.tag.toUrl(form.item.value)}`)
 
+  // The todo tag has its own job and can't be an event too
+  const canConvertToEvent = computed(() => profileStore.eventsEnabled && !!form.itemId.value && !get(tagStore.tagDictionaryById[form.itemId.value], 'attributes.is_todo'))
+  const convertToEventRoute = computed(() => `${RouteConstants.ROUTE_EVENT_ID}?tag_id=${form.itemId.value}`)
+
   const isComputingTotal = ref(false)
   const totalFormatted = computed(() => Tag.getTotalFormatted(form.item.value))
   const totalLabel = computed(() => (totalFormatted.value ? `${t('tag_page.total')}: ${totalFormatted.value}` : t('tag_page.compute_total')))
@@ -65,5 +64,5 @@ export function useTagForm(options = {}) {
     UIUtils.showToastSuccess(t('tag_page.total_success'))
   }
 
-  return { ...form, ...fields, transactionsRoute, isComputingTotal, totalFormatted, totalLabel, computeTotal }
+  return { ...form, ...fields, transactionsRoute, canConvertToEvent, convertToEventRoute, isComputingTotal, totalFormatted, totalLabel, computeTotal }
 }

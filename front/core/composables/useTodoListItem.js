@@ -14,7 +14,7 @@ const SHORT_NOTES = 48
 export function useTodoListItem(props) {
   const { t } = useI18n()
   const listItem = useTransactionListItem(props)
-  const { profileStore, firstTransaction, isTypeTransfer, categories, tags, budget, hasAttachments } = listItem
+  const { profileStore, firstTransaction, isTypeTransfer, categories, tags, events, budget, hasAttachments } = listItem
 
   const rawNotes = computed(() => Transaction.getNotes(props.value) ?? '')
   const recurrence = computed(() => useRecurringTransactionStore().recurringTransactionDictionary[get(firstTransaction.value, 'recurrence_id')])
@@ -33,6 +33,7 @@ export function useTodoListItem(props) {
       icon: Tag.getIcon(tag) ?? TablerIconConstants.tag,
       isTodo: !!get(tag, 'attributes.is_todo'),
     })),
+    ...events.value.map((event) => ({ key: `e${event.id}`, label: Tag.getDisplayName(event), icon: Tag.getIcon(event) ?? TablerIconConstants.event })),
     ...(profileStore.budgetsEnabled && budget.value ? [{ key: 'b', label: Budget.getDisplayName(budget.value), icon: TablerIconConstants.budget }] : []),
   ])
 

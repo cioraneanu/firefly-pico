@@ -48,6 +48,7 @@ const sections = computed(() => [
       { label: t('templates'), icon: TablerIconConstants.transactionTemplate, route: RouteConstants.ROUTE_TRANSACTION_TEMPLATE_LIST, count: templateStore.transactionTemplateList.length },
       profileStore.budgetsEnabled && { label: t('budgets'), icon: TablerIconConstants.budget, route: RouteConstants.ROUTE_BUDGET_LIST, count: budgetStore.budgetList.length },
       profileStore.piggyBanksEnabled && { label: t('piggy_banks'), icon: TablerIconConstants.piggyBank, route: RouteConstants.ROUTE_PIGGY_BANK_LIST, count: piggyBankStore.piggyBankList.length },
+      profileStore.eventsEnabled && { label: t('events'), icon: TablerIconConstants.event, route: RouteConstants.ROUTE_EVENT_LIST, count: tagStore.eventList.length },
       profileStore.subscriptionsEnabled && {
         label: t('subscriptions'),
         icon: TablerIconConstants.subscription,
@@ -65,7 +66,7 @@ const sections = computed(() => [
   {
     title: t('classification'),
     links: [
-      profileStore.tagsEnabled && { label: t('tags'), icon: TablerIconConstants.tag, route: RouteConstants.ROUTE_TAG_LIST, count: tagStore.tagList.length },
+      profileStore.tagsEnabled && { label: t('tags'), icon: TablerIconConstants.tag, route: RouteConstants.ROUTE_TAG_LIST, count: tagStore.regularTagList.length },
       profileStore.categoriesEnabled && { label: t('categories'), icon: TablerIconConstants.category, route: RouteConstants.ROUTE_CATEGORY_LIST, count: categoryStore.categoryList.length },
     ].filter(Boolean),
   },

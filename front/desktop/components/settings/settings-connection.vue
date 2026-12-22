@@ -64,6 +64,7 @@ import {
   IconCalendarRepeat,
   IconCategory,
   IconCloudDown,
+  IconConfetti,
   IconCreditCard,
   IconEye,
   IconEyeOff,
@@ -97,6 +98,7 @@ const resources = [
   { path: 'categoriesEnabled', t: 'settings.setup.enable_categories' },
   { path: 'tagsEnabled', t: 'settings.setup.enable_tags' },
   { path: 'piggyBanksEnabled', t: 'settings.setup.enable_piggy_banks' },
+  { path: 'eventsEnabled', t: 'settings.setup.enable_events' },
   { path: 'recurringTransactionsEnabled', t: 'settings.setup.enable_recurring_transactions' },
   { path: 'subscriptionsEnabled', t: 'settings.setup.enable_subscriptions' },
 ]
@@ -121,10 +123,11 @@ const isSaving = computed(() => isVerifying.value || isSavingProfile.value)
 const stats = computed(() => [
   { t: 'settings.setup.account', value: useAccountStore().accountList.length, icon: IconCreditCard },
   { t: 'settings.setup.categories', value: useCategoryStore().categoryList.length, icon: IconCategory },
-  { t: 'settings.setup.tags', value: useTagStore().tagList.length, icon: IconTag },
+  { t: 'settings.setup.tags', value: useTagStore().regularTagList.length, icon: IconTag },
   { t: 'settings.setup.templates', value: useTemplateStore().transactionTemplateList.length, icon: IconTemplate },
   { t: 'settings.setup.budgets', value: useBudgetStore().budgetList.length, icon: IconBasket },
   { t: 'settings.setup.piggy_banks', value: usePiggyBankStore().piggyBankList.length, icon: IconPigMoney },
+  { t: 'events', value: useTagStore().eventList.length, icon: IconConfetti },
   { t: 'settings.setup.recurring_transactions', value: useRecurringTransactionStore().recurringTransactionList.length, icon: IconCalendarRepeat },
   { t: 'subscriptions', value: useSubscriptionStore().subscriptionList.length, icon: IconReceiptRefund },
   { t: 'settings.setup.last_sync', value: appStore.lastSync ? DateUtils.dateToUIWithTime(appStore.lastSync) : '-', icon: IconCloudDown },

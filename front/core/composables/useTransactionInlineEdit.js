@@ -2,7 +2,6 @@ import { cloneDeep, get } from 'lodash-es'
 import Transaction from '~/core/models/Transaction'
 import TransactionRepository from '~/core/repository/TransactionRepository'
 import TransactionTransformer from '~/core/transformers/TransactionTransformer'
-import LanguageUtils from '~/core/utils/LanguageUtils.js'
 
 const apiKeys = { description: 'description', amount: 'amount', category: 'category_id', tags: 'tags' }
 
@@ -38,17 +37,9 @@ export function useTransactionInlineEdit(transaction, onSaved) {
     const api = TransactionTransformer.transformToApi(item)
     const payload = { transaction_journal_id: split.value.transaction_journal_id }
     Object.keys(changes).forEach((key) => (payload[apiKeys[key]] = api.transactions[0][apiKeys[key]]))
-    if (changes.tags) payload.tags = [...payload.tags, ...(await unknownTagNames())]
 
     const response = await new TransactionRepository().update(item.id, { ...api, transactions: [payload] })
     if (ResponseUtils.isSuccess(response)) onSaved(TransactionTransformer.transformFromApi(get(response, 'data.data')))
-  }
-
-  // Tags Pico has not synced are undefined after transformFromApi: read their names from Firefly so a tag change keeps them
-  const unknownTagNames = async () => {
-    if (!split.value?.tags?.some((tag) => !tag)) return []
-    const names = get(await new TransactionRepository().getOne(toValue(transaction).id), 'data.attributes.transactions.0.tags') ?? []
-    return names.filter((name) => !useTagStore().tagDictionaryByName[LanguageUtils.removeAccentsAndLowerCase(name)])
   }
 
   // Selects save when picked; text inputs keep what is typed until change (blur / Enter): a valid new value saves, anything else shows the saved value again
@@ -66,7 +57,7 @@ export function useTransactionInlineEdit(transaction, onSaved) {
 
   const [description, saveDescription] = textField('description', (text) => !!text && text !== value('description'))
   const [amount, saveAmount] = textField('amount', (text) => parseFloat(text) > 0 && parseFloat(text) !== parseFloat(value('amount')))
-  const tags = computed({ get: () => (value('tags') ?? []).filter(Boolean), set: (newValue) => save({ tags: newValue }) })
+  const { tags, event } = useEventTags(field('tags'))
 
-  return { isSaving, description, amount, saveDescription, saveAmount, category: field('category'), tags }
+  return { isSaving, description, amount, saveDescription, saveAmount, category: field('category'), tags, event }
 }

@@ -99,6 +99,31 @@ const tags = [
   ['to check', 'svgo-duo-clipboard-list'],
 ].reduce((list, [tag, icon, parent]) => [...list, entity('tags', list.length + 1, { tag, icon, parent_id: idOf(list, parent), description: null, date: null, is_todo: tag === 'to check' })], [])
 
+// [name, icon, first day, last day, budget, people, note], days relative to today
+const events = [
+  ['Weekend by the sea', 'svgo-duo-suitcase', -52, -45, '450', 3, 'The first trip with the new car'],
+  ['Ski trip', 'svgo-duo-case-round', 40, 46, '1800', 4, null],
+]
+events.forEach(([tag, icon, start, end, budget, participants, description]) => {
+  const day = (offset) => format(addDays(new Date(), offset), 'yyyy-MM-dd')
+  tags.push(
+    entity('tags', tags.length + 1, {
+      tag,
+      icon,
+      parent_id: null,
+      description,
+      date: day(end),
+      is_todo: false,
+      is_event: true,
+      event_start_date: day(start),
+      event_budget: budget,
+      event_currency_id: '1',
+      event_participants: participants,
+      event_completed_at: null,
+    }),
+  )
+})
+
 // The tag names plus their parents, as the app saves them
 const withParents = (names) =>
   tags
@@ -203,8 +228,10 @@ const history = [
   [daysAgo(19, 71), 12, 'withdrawal', 'Credit card', 'Amazon', 'Gifts', 'Fun', 'Birthday present', ['birthday'], 25, 45],
   [daysAgo(4, 10), 21, 'withdrawal', 'Credit card', 'Amazon', 'Home', null, 'Amazon order', ['to check'], 18, 60],
 
-  [daysAgo(52), 20, 'withdrawal', 'Credit card', 'Booking.com', 'Travel', null, 'Weekend hotel', ['vacation'], 210, 260],
-  [daysAgo(45), 19, 'withdrawal', 'Credit card', 'Restaurant', 'Travel', null, 'Seafood dinner', ['vacation', 'family'], 55, 75],
+  [daysAgo(52), 20, 'withdrawal', 'Credit card', 'Booking.com', 'Travel', null, 'Weekend hotel', ['vacation', 'Weekend by the sea'], 210, 260],
+  [daysAgo(45), 19, 'withdrawal', 'Credit card', 'Restaurant', 'Travel', null, 'Seafood dinner', ['vacation', 'family', 'Weekend by the sea'], 55, 75],
+  [daysAgo(49), 11, 'withdrawal', 'Credit card', 'Shell', 'Car', null, 'Fuel for the trip', ['fuel', 'Weekend by the sea'], 45, 60],
+  [daysAgo(44), 10, 'deposit', 'Freelance client', 'Checking', 'Travel', null, 'Friends paid their share', ['Weekend by the sea'], 90, 90],
 ]
 
 // 92 days always include the first day of the last three months

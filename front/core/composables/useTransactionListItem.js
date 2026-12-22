@@ -37,6 +37,7 @@ export function useTransactionListItem(props) {
   const isSplitPayment = computed(() => Transaction.isSplitPayment(props.value))
   const categories = computed(() => Transaction.getCategories(props.value) ?? [])
   const tags = computed(() => Transaction.getTags(props.value) ?? [])
+  const events = computed(() => Transaction.getEvents(props.value))
   const budget = computed(() => get(firstTransaction.value, 'budget'))
 
   const notes = computed(() => {
@@ -105,6 +106,7 @@ export function useTransactionListItem(props) {
     categories,
     notes,
     tags,
+    events,
     budget,
     cellClass,
     typeClass,

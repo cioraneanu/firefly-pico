@@ -39,6 +39,9 @@
           <d-checkbox v-model="draft.withoutTag">{{ $t('without') }}</d-checkbox>
         </div>
       </d-field>
+      <d-field v-if="showEvent && profileStore.eventsEnabled" :label="$t('event')">
+        <d-event-select v-model="draft.event" />
+      </d-field>
       <d-field v-if="profileStore.budgetsEnabled" :label="$t('budget')">
         <div class="flex flex-col gap-1">
           <d-budget-select v-model="draft.budget" />
@@ -69,6 +72,7 @@ const profileStore = useProfileStore()
 
 const model = defineModel()
 const open = defineModel('open')
+defineProps({ showEvent: { type: Boolean, default: true } })
 const draft = ref({})
 
 watch(open, (value) => value && (draft.value = cloneDeep(model.value)))

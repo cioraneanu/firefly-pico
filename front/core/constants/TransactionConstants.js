@@ -19,6 +19,12 @@ export const transactionFormField = {
     icon: TablerIconConstants.tag,
     isVisible: true,
   },
+  event: {
+    t: 'event',
+    code: 'event',
+    icon: TablerIconConstants.event,
+    isVisible: true,
+  },
   description: {
     t: 'description',
     code: 'description',
@@ -140,6 +146,12 @@ export const transactionListField = {
     t: 'tags',
     code: 'tags',
     icon: TablerIconConstants.tag,
+    isVisible: true,
+  },
+  event: {
+    t: 'event',
+    code: 'event',
+    icon: TablerIconConstants.event,
     isVisible: true,
   },
   budget: {

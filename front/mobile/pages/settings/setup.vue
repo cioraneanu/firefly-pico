@@ -60,6 +60,7 @@
               <app-config-stat :icon="TablerIconConstants.transactionTemplate" :name="$t('settings.setup.templates')" :value="transactionTemplatesCount" />
               <app-config-stat :icon="TablerIconConstants.budget" :name="$t('settings.setup.budgets')" :value="budgetsCount" :muted="!profileStore.budgetsEnabled" />
               <app-config-stat :icon="TablerIconConstants.piggyBank" :name="$t('settings.setup.piggy_banks')" :value="piggyBanksCount" :muted="!profileStore.piggyBanksEnabled" />
+              <app-config-stat :icon="TablerIconConstants.event" :name="$t('events')" :value="tagStore.eventList.length" :muted="!profileStore.eventsEnabled" />
               <app-config-stat
                 :icon="TablerIconConstants.recurringTransaction"
                 :name="$t('settings.setup.recurring_transactions')"
@@ -155,7 +156,7 @@ const { testConnection, isTesting, disconnect } = useConnectionTest()
 const headersCount = computed(() => picoBackendHeaders.value.filter(({ key }) => key?.trim()).length)
 const accountsCount = computed(() => accountStore.accountList.length)
 const categoriesCount = computed(() => categoryStore.categoryList.length)
-const tagsCount = computed(() => tagStore.tagList.length)
+const tagsCount = computed(() => tagStore.regularTagList.length)
 const budgetsCount = computed(() => budgetStore.budgetList.length)
 const piggyBanksCount = computed(() => piggyBankStore.piggyBankList.length)
 const subscriptionsCount = computed(() => subscriptionStore.subscriptionList.length)

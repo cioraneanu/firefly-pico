@@ -55,10 +55,17 @@
           <b>{{ split.budget ? Budget.getDisplayName(split.budget) : split.budget_name }}</b>
         </div>
 
-        <div v-if="profileStore.tagsEnabled && split.tags?.filter(Boolean).length">
+        <div v-if="profileStore.tagsEnabled && getTags(split).length">
           <span class="k"><app-icon :icon="TablerIconConstants.tag" :size="14" :stroke="2" />{{ $t('tags') }}</span>
           <span class="mx-chips justify-end" style="margin-top: 0">
-            <span v-for="tag in split.tags.filter(Boolean)" :key="tag.id" class="mx-chip">{{ Tag.getDisplayNameEllipsized(tag, 30) }}</span>
+            <span v-for="tag in getTags(split)" :key="tag.id" class="mx-chip">{{ Tag.getDisplayNameEllipsized(tag, 30) }}</span>
+          </span>
+        </div>
+
+        <div v-if="getEvents(split).length">
+          <span class="k"><app-icon :icon="TablerIconConstants.event" :size="14" :stroke="2" />{{ $t('event') }}</span>
+          <span class="mx-chips justify-end" style="margin-top: 0">
+            <span v-for="event in getEvents(split)" :key="event.id" class="mx-chip">{{ Tag.getDisplayNameEllipsized(event, 30) }}</span>
           </span>
         </div>
 
@@ -135,6 +142,10 @@ const sourceName = (split) => (split.accountSource ? Account.getDisplayName(spli
 const destinationName = (split) => (split.accountDestination ? Account.getDisplayName(split.accountDestination) : split.destination_name)
 
 const formatAmountWithCurrency = (amount, currencySymbol, currencyCode) => [formatAmount(amount, locale.value), currencySymbol ?? currencyCode].filter(Boolean).join(' ')
+
+const tagStore = useTagStore()
+const getTags = (split) => (split.tags ?? []).filter((tag) => tag && !tagStore.isEvent(tag))
+const getEvents = (split) => (split.tags ?? []).filter((tag) => tagStore.isEvent(tag))
 
 const getPopulatedExtraDateFields = (split) => transactionExtraDateFieldList.filter((field) => split[field.code])
 </script>

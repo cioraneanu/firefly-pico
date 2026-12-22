@@ -39,7 +39,7 @@ export const useRambleTransactionResolver = () => {
   const getAccountNames = (account) => [Account.getDisplayName(account)]
   const getCurrencyNames = (currency) => [Currency.getCode(currency), Currency.getName(currency), Currency.getSymbol(currency)]
 
-  const tagIndex = computed(() => buildNormalizedIndex(tagStore.tagList, getTagNames))
+  const tagIndex = computed(() => buildNormalizedIndex(tagStore.regularTagList, getTagNames))
   const categoryIndex = computed(() => buildNormalizedIndex(categoryStore.categoryList, getCategoryNames))
   const templateIndex = computed(() => buildNormalizedIndex(templateStore.transactionTemplateList, getTemplateNames))
   const budgetIndex = computed(() => buildNormalizedIndex(budgetStore.budgetList, getBudgetNames))

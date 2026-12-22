@@ -37,6 +37,10 @@
           </div>
         </app-card>
 
+        <app-card-info v-if="canConvertToEvent">
+          <app-field-link :label="$t('event_page.convert_to_event')" :icon="TablerIconConstants.event" @click="navigateTo(convertToEventRoute)" />
+        </app-card-info>
+
         <app-button-form-delete v-if="itemId" @click="onDelete" />
       </main>
 
@@ -67,6 +71,8 @@ const {
   icon,
   isTodo,
   transactionsRoute,
+  canConvertToEvent,
+  convertToEventRoute,
   isComputingTotal,
   totalLabel: computeTotalLabel,
   computeTotal: onComputeTotal,

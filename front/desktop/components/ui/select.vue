@@ -75,6 +75,7 @@
 
   <template v-if="creating">
     <lazy-d-tag-dialog v-if="create === 'tag'" />
+    <lazy-d-event-dialog v-else-if="create === 'event'" />
     <lazy-d-category-dialog v-else-if="create === 'category'" />
     <lazy-d-subscription-dialog v-else-if="create === 'subscription'" />
     <lazy-d-currency-dialog v-else-if="create === 'currency'" />

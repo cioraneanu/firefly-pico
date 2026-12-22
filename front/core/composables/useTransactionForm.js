@@ -1,4 +1,4 @@
-import { get, head, isEqual, uniqBy } from 'lodash-es'
+import { get, head, isEqual, map, uniqBy } from 'lodash-es'
 import { addDays } from 'date-fns'
 import Account from '~/core/models/Account'
 import Category from '~/core/models/Category'
@@ -19,13 +19,14 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
   const accountStore = useAccountStore()
   const categoryStore = useCategoryStore()
   const tagStore = useTagStore()
+  const eventStore = useEventStore()
 
-  const { amount, amountForeign, date, tags, description, notes, budget, subscription, piggyBank, accountSource, accountDestination, category, type, currencyForeign } = generateChildren(item, [
+  const { amount, amountForeign, date, allTags, description, notes, budget, subscription, piggyBank, accountSource, accountDestination, category, type, currencyForeign } = generateChildren(item, [
     { computed: 'amount', parentKey: `${transactionPathKey}.amount` },
     { computed: 'amountForeign', parentKey: `${transactionPathKey}.amountForeign` },
     { computed: 'currencyForeign', parentKey: `${transactionPathKey}.currencyForeign` },
     { computed: 'date', parentKey: `${transactionPathKey}.date` },
-    { computed: 'tags', parentKey: `${transactionPathKey}.tags` },
+    { computed: 'allTags', parentKey: `${transactionPathKey}.tags` },
     { computed: 'description', parentKey: `${transactionPathKey}.description` },
     { computed: 'notes', parentKey: `${transactionPathKey}.notes` },
     { computed: 'accountSource', parentKey: `${transactionPathKey}.accountSource` },
@@ -36,6 +37,9 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
     { computed: 'subscription', parentKey: `${transactionPathKey}.subscription` },
     { computed: 'piggyBank', parentKey: `${transactionPathKey}.piggyBank` },
   ])
+
+  // Firefly keeps the event among the tags, the form shows it in its own field
+  const { tags, event } = useEventTags(allTags)
 
   const extraDates = generateChildren(
     item,
@@ -69,6 +73,9 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
     accountDestination.value = destination
   }
 
+  // The event chosen before a template brought its own
+  let replacedByTemplate = null
+
   const onTransactionTemplateSelected = async (transactionTemplate) => {
     if (!transactionTemplate) {
       resetItemInPlace()
@@ -88,7 +95,11 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
     description.value = transactionTemplate.description
     category.value = transactionTemplate.category
     notes.value = transactionTemplate.notes
-    tags.value = transactionTemplate.tags
+    // The template's event wins, otherwise the one already chosen stays
+    const templateTags = (transactionTemplate.tags ?? []).filter(Boolean)
+    const templateEvent = templateTags.find(tagStore.isEvent)
+    if (templateEvent) replacedByTemplate = { templateEvent, event: event.value }
+    allTags.value = templateEvent ? templateTags : [...templateTags, event.value].filter(Boolean)
     budget.value = useBudgetStore().budgetDictionary[transactionTemplate.budget_id] ?? transactionTemplate.budget ?? null
     subscription.value = useSubscriptionStore().subscriptionDictionary[transactionTemplate.bill_id] ?? transactionTemplate.subscription ?? null
   }
@@ -103,6 +114,24 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
   // Subscriptions are paid by withdrawals only (no type yet, e.g. a typeless template, isn't a reason to drop it)
   watch(type, (newValue) => newValue && !isEqual(newValue, Transaction.types.expense) && subscription.value && (subscription.value = null))
 
+  // Moving money between own accounts is not a cost of the event: a new transfer drops the pinned event and gets it back when it becomes something else.
+  // Any other event was chosen for this transaction and stays. A loaded transaction (edit, clone) is left as it is.
+  let isPinDropped = isTypeTransfer.value && !itemId.value
+  watch([item, type], ([currentItem, newValue], [previousItem]) => {
+    if (currentItem !== previousItem || itemId.value) {
+      isPinDropped = false
+      return
+    }
+    const isTransfer = isEqual(newValue, Transaction.types.transfer)
+    if (isTransfer && eventStore.isPinned(event.value)) {
+      event.value = null
+      isPinDropped = true
+    } else if (!isTransfer && isPinDropped) {
+      event.value ??= eventStore.getPinnedEvent()
+      isPinDropped = false
+    }
+  })
+
   watch(category, async (newValue) => {
     if (!profileStore.copyCategoryToDescription || !isStringEmpty(description.value) || itemId.value || !newValue) {
       return
@@ -110,8 +139,10 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
     description.value = Category.getDisplayName(newValue)
   })
 
-  watch(tags, async (newValue) => {
-    if (itemId.value || !newValue) {
+  watch([tags, event], ([newValue, newEvent], [oldValue, oldEvent]) => {
+    // Picking an event also rebuilds the list of tags, without changing it
+    const isOnlyEventChanged = newEvent?.id !== oldEvent?.id && isEqual(map(newValue, 'id'), map(oldValue, 'id'))
+    if (itemId.value || !newValue || isOnlyEventChanged) {
       return
     }
 
@@ -165,6 +196,10 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
       item.value = emptyItem
       return
     }
+    // The event was chosen before (or a pinned one removed): starting over keeps that choice, but not the event of a template
+    const isFromTemplate = replacedByTemplate && replacedByTemplate.templateEvent.id === event.value?.id
+    const currentEvent = isFromTemplate ? replacedByTemplate.event : event.value
+    replacedByTemplate = null
 
     // When `item` is a defineModel bound to a parent v-model, assigning a new object
     // only emits upward and keeps returning the old object until the parent re-renders.
@@ -172,6 +207,7 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
     // so the reset must mutate the current object instead of replacing it.
     Object.keys(item.value).forEach((key) => delete item.value[key])
     Object.assign(item.value, emptyItem)
+    event.value = currentEvent
   }
 
   const appendTags = (newTags = []) => {
@@ -260,6 +296,7 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
   }
 
   const isFieldVisible = (fieldType) => {
+    if (fieldType.code === transactionFormField.event.code && isTypeTransfer.value && !event.value) return false
     const field = profileStore.transactionFormFieldsConfig.find((item) => item.code === fieldType.code)
     // Fields missing from the saved config (added in a newer app version) keep their default visibility
     return field ? field.isVisible : fieldType.isVisible
@@ -325,6 +362,7 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
     date,
     extraDates,
     tags,
+    event,
     description,
     notes,
     budget,

@@ -4,6 +4,7 @@
       <d-info>
         <d-button variant="ghost" size="sm" :icon="IconCoins" :to="form.transactionsRoute" class="text-fg">{{ $t('show_transactions') }}</d-button>
         <d-button variant="ghost" size="sm" :icon="IconCash" :loading="form.isComputingTotal" class="text-fg" @click="form.computeTotal">{{ $t('tag_page.compute_total') }}</d-button>
+        <d-button v-if="form.canConvertToEvent" variant="ghost" size="sm" :icon="IconConfetti" :to="form.convertToEventRoute" class="text-fg">{{ $t('event_page.convert_to_event') }}</d-button>
         <span v-if="form.totalFormatted" class="ml-auto pr-1.5">
           {{ $t('tag_page.total') }}: <b class="font-medium tabular-nums text-fg">{{ form.totalFormatted }}</b>
         </span>
@@ -32,7 +33,7 @@
 </template>
 
 <script setup>
-import { IconCash, IconCoins } from '@tabler/icons-vue'
+import { IconCash, IconCoins, IconConfetti } from '@tabler/icons-vue'
 import RouteConstants from '~/core/constants/RouteConstants'
 import Tag from '~/core/models/Tag'
 import { rule } from '~/core/utils/ValidationUtils'

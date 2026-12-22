@@ -39,46 +39,28 @@
       </template>
     </div>
 
-    <section class="overflow-x-auto rounded-xl bg-card ring-1 ring-fg/10">
-      <div role="table" class="min-w-245">
-        <template v-for="group in groups" :key="group.label">
-          <div v-if="group.label" role="row" class="flex h-9 items-center justify-between border-y border-line bg-soft/55 px-4 text-xs font-medium text-dim first:border-t-0">
-            <span>
-              <b class="mr-2 font-medium text-fg">{{ group.label }}</b>
-              {{ group.relative }}
-            </span>
-            <app-count-up :value="group.total" class="tabular-nums" />
-          </div>
-          <div class="divide-y divide-line">
-            <d-transaction-row v-for="transaction in group.items" :key="transaction.id" :value="transaction" :editing="isEditing" @delete="onDelete" @saved="onReplace" />
-          </div>
-        </template>
-      </div>
-      <d-empty v-if="isEmpty && !isLoading" :icon="IconCoins">
-        <d-button v-if="activeFilters.length" size="sm" @click="onClearFilters">{{ $t('filters.clear') }}</d-button>
-      </d-empty>
-      <div ref="sentinel" class="flex h-10 items-center justify-center text-dim">
-        <icon-loader-2 v-if="isLoading" :size="18" class="d-spin" />
-      </div>
-    </section>
+    <d-transaction-table :list :is-loading :is-finished :editing="isEditing" @load="onLoadMore" @delete="onDelete" @saved="onReplace">
+      <d-button v-if="activeFilters.length" size="sm" @click="onClearFilters">{{ $t('filters.clear') }}</d-button>
+    </d-transaction-table>
 
     <d-transaction-filters v-model="filters" v-model:open="isFiltersOpen" />
-    <d-transaction-dialog v-if="isOpen" :key="`${id}-${route.query.transaction_id}-${route.query.assistant}`" @changed="onRefresh" />
+    <d-transaction-dialog v-if="isOpen" :key="`${id}-${route.query.transaction_id}-${route.query.assistant}`" :list-route="eventRoute" @changed="onRefresh" />
   </d-page>
 </template>
 
 <script setup>
-import { IconCheck, IconCoins, IconFilter, IconLoader2, IconPencil, IconPlus, IconRefresh, IconSearch, IconSum } from '@tabler/icons-vue'
-import { useElementVisibility, watchDebounced } from '@vueuse/core'
+import { IconCheck, IconFilter, IconLoader2, IconPencil, IconPlus, IconRefresh, IconSearch, IconSum } from '@tabler/icons-vue'
+import { watchDebounced } from '@vueuse/core'
 import { omit } from 'lodash-es'
 import RouteConstants from '~/core/constants/RouteConstants'
 import Transaction from '~/core/models/Transaction'
 
 const route = useRoute()
 const { id, isOpen } = useRouteDialog(RouteConstants.ROUTE_TRANSACTION_LIST)
+// "Add transaction" of an event goes back to that event
+const eventRoute = computed(() => (!id.value && route.query.event_id ? `${RouteConstants.ROUTE_EVENT_ID}/${route.query.event_id}` : undefined))
 const {
   list,
-  isEmpty,
   isLoading,
   isFinished,
   listTotalCount,
@@ -103,8 +85,6 @@ const isRefreshing = ref(false)
 // Edit mode: rows turn into inputs that save on change
 const isEditing = ref(false)
 const search = ref('')
-const sentinel = ref(null)
-const isSentinelVisible = useElementVisibility(sentinel)
 
 const transactionType = computed({
   get: () => filters.value.transactionType,
@@ -121,7 +101,4 @@ const refresh = async () => {
 
 watch(filters, (value) => (search.value = value.description ?? ''), { immediate: true })
 watchDebounced(search, (value) => value !== (filters.value.description ?? '') && (filters.value = { ...filters.value, description: value }), { debounce: 400 })
-watchEffect(() => isSentinelVisible.value && !isFinished.value && !isLoading.value && onLoadMore())
-
-const groups = useTransactionGroups(list)
 </script>

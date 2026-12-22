@@ -84,22 +84,17 @@ export const useTodoStore = defineStore('todo', () => {
     if (query !== getQuery()) return fetchTodo()
   }
 
-  // Only the todo tag changes, without rules or webhooks (a rule could add it right back).
-  // Firefly deletes the splits a PUT leaves out and search results can miss some, so start from the whole transaction.
+  // Only the todo tag changes.
   // "Done" remembers which splits had the tag, so "Put back" tags only those (all of them when unknown)
   async function updateTags(transaction, isTodo) {
-    const repository = new TransactionRepository()
-    const latest = get(await repository.getOne(transaction.id), 'data')
-    const splits = Transaction.getSplits(latest)
-    if (!splits.length) return null
     const tagTodoName = Tag.getDisplayName(useTagStore().tagTodo)
-    const todoJournalIds = isTodo ? transaction.todoJournalIds : splits.filter((split) => split.tags?.some(isTodoTag)).map((split) => split.transaction_journal_id)
-    const transactions = splits.map((split) => {
+    const todoJournalIds = isTodo ? transaction.todoJournalIds : []
+    const response = await new TransactionRepository().updateTags(transaction.id, (split) => {
+      if (!isTodo && split.tags?.some(isTodoTag)) todoJournalIds.push(split.transaction_journal_id)
       const tags = (split.tags ?? []).filter((name) => !isTodoTag(name))
       const hasTodo = isTodo && (!todoJournalIds?.length || todoJournalIds.includes(split.transaction_journal_id))
-      return { transaction_journal_id: split.transaction_journal_id, tags: hasTodo ? [tagTodoName, ...tags] : tags }
+      return hasTodo ? [tagTodoName, ...tags] : tags
     })
-    const response = await repository.update(transaction.id, { apply_rules: false, fire_webhooks: false, group_title: latest.attributes.group_title, transactions })
     return ResponseUtils.isSuccess(response) ? Object.assign(fromApi(get(response, 'data.data')), { todoJournalIds }) : null
   }
 

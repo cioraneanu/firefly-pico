@@ -26,6 +26,7 @@ const pages = {
   budget: () => import('~/mobile/pages/budgets/[[id]].vue'),
   category: () => import('~/mobile/pages/categories/[[id]].vue'),
   currency: () => import('~/mobile/pages/currencies/[[id]].vue'),
+  event: () => import('~/mobile/pages/events/index.vue'),
   piggy_bank: () => import('~/mobile/pages/piggy-banks/[[id]].vue'),
   subscription: () => import('~/mobile/pages/subscriptions/[[id]].vue'),
   tag: () => import('~/mobile/pages/tags/[[id]].vue'),

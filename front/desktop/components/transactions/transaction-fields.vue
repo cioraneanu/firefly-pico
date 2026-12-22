@@ -59,6 +59,9 @@
     <d-field v-if="profileStore.tagsEnabled && isFieldVisible(transactionFormField.tags)" :label="$t('tags')" :style="getStyleForField(transactionFormField.tags)">
       <d-tag-select v-model="tags" multiple />
     </d-field>
+    <d-field v-if="profileStore.eventsEnabled && isFieldVisible(transactionFormField.event)" :label="$t('event')" :style="getStyleForField(transactionFormField.event)">
+      <d-event-select v-model="event" />
+    </d-field>
     <d-field v-if="profileStore.budgetsEnabled && isFieldVisible(transactionFormField.budget)" :label="$t('budget')" :style="getStyleForField(transactionFormField.budget)">
       <d-budget-select v-model="budget" />
     </d-field>
@@ -105,6 +108,7 @@ const {
   date,
   extraDates,
   tags,
+  event,
   description,
   notes,
   budget,

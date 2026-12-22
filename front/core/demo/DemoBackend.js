@@ -2,7 +2,7 @@ import { createDemoSeed } from '~/core/demo/DemoSeed.js'
 import RouteConstants from '~/core/constants/RouteConstants.js'
 
 // Demo mode: an axios adapter that answers every API request from a localStorage database instead of the Pico backend.
-// Generic CRUD for every seeded resource, a transaction search that only applies the date range, type and tags, and an empty answer for everything else.
+// Generic CRUD for every seeded resource, a transaction search that only applies the date range, type, category and tags, and an empty answer for everything else.
 // Balances, budget spending and totals are not computed.
 
 const STORAGE_KEY = 'demoDB'
@@ -22,15 +22,54 @@ const paginate = (list, params) => {
 const searchTransactions = (db, params) => {
   const query = params.get('query') ?? ''
   const [after, before, type] = ['date_after', 'date_before', 'type'].map((name) => query.match(new RegExp(`${name}:(\\S+)`))?.[1])
-  const tags = [...query.matchAll(/(?:^|\s)tag_is:"([^"]+)"/g)].map((match) => match[1])
+  const tags = [...query.matchAll(/(?:^|\s)tag_is:"((?:\\"|[^"])+)"/g)].map((match) => match[1].replaceAll('\\"', '"'))
+  const categoryName = query.match(/(?:^|\s)category_is:"([^"]+)"/)?.[1]
+  const categoryId = categoryName && db.categories.find((category) => category.attributes.name === categoryName)?.id
   const firstSplit = (item) => item.attributes.transactions[0]
   return db.transactions
     .filter((item) => {
       const { date, type: splitType } = firstSplit(item)
       const itemTags = item.attributes.transactions.flatMap((split) => split.tags ?? [])
-      return (!after || date.slice(0, 10) >= after) && (!before || date.slice(0, 10) <= before) && (!type || splitType === type) && tags.every((tag) => itemTags.includes(tag))
+      return (
+        (!after || date.slice(0, 10) >= after) &&
+        (!before || date.slice(0, 10) <= before) &&
+        (!type || splitType === type) &&
+        (!categoryName || firstSplit(item).category_id === categoryId) &&
+        tags.every((tag) => itemTags.includes(tag))
+      )
     })
     .sort((a, b) => firstSplit(b).date.localeCompare(firstSplit(a).date))
+}
+
+// What EventService does in the backend. Demo mode has one currency, so there is nothing to convert
+const eventSummary = (db, id) => {
+  const event = db.tags.find((tag) => tag.id === id)
+  const groups = db.transactions.map((item) => item.attributes.transactions.filter((split) => split.tags?.includes(event.attributes.tag))).filter((splits) => splits.length)
+  const splits = groups.flat()
+  const sum = (list, type) => list.filter((split) => split.type === type).reduce((total, split) => total + parseFloat(split.amount), 0)
+  const [expenses, income] = [sum(splits, 'withdrawal'), sum(splits, 'deposit')]
+  const categoryIds = [...new Set(splits.map((split) => split.category_id ?? null))]
+  const categories = categoryIds
+    .map((categoryId) => ({
+      category_id: categoryId,
+      category_name: null,
+      amount: sum(
+        splits.filter((split) => (split.category_id ?? null) === categoryId),
+        'withdrawal',
+      ),
+    }))
+    .filter(({ amount }) => amount > 0)
+  const totals = { expenses, income, net_cost: expenses - income }
+  return {
+    event_id: id,
+    currency_id: event.attributes.event_currency_id,
+    ...totals,
+    transactions_count: groups.length,
+    is_complete: true,
+    categories,
+    currencies: splits.length ? [{ currency_id: '1', currency_code: 'EUR', ...totals }] : [],
+    unconverted: [],
+  }
 }
 
 // Fills in what the server would: ids, journal ids, currencies, the account balance
@@ -58,6 +97,8 @@ const handle = (method, path, params, body) => {
   if (path === 'user') return { data: { id: '1', type: 'users', attributes: { email: 'demo@example.com' } } }
   if (path === 'currencies/exchange') return { rates: { USD: 1, EUR: 0.92 } }
   if (path === 'search/transactions' || (path === 'transactions' && method === 'GET')) return paginate(searchTransactions(db, params), params)
+
+  if (resource === 'events' && action === 'summary') return { data: eventSummary(db, id) }
 
   const list = db[resource]
   if (!list || action) return { data: [] }

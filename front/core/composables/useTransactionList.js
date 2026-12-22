@@ -7,15 +7,16 @@ import { convertCurrency } from '~/core/utils/CurrencyUtils'
 import { formatNumber } from '~/core/utils/NumberUtils'
 import { filterBagHasValues, getFiltersFromURL, saveToUrl } from '~/core/utils/FilterUtils'
 
-export function useTransactionList() {
+// event: only that event's transactions, whatever the filters are.
+// initialFilters: a list inside another page, with its own filters that stay out of the URL.
+export function useTransactionList({ event = null, initialFilters = null } = {}) {
   const currencyStore = useCurrencyStore()
   const transactionRepository = new TransactionRepository()
   const filterDefinitions = Object.values(TransactionFilterUtils.filters)
 
+  const getQuery = () => [toValue(event) && TransactionFilterUtils.filters.event.filter(toValue(event)), ...filtersBackendList.value].filter(Boolean).join(' ')
   const getAll = ({ page, pageSize }) =>
-    filtersBackendList.value.length === 0
-      ? transactionRepository.getAll({ page, pageSize })
-      : transactionRepository.searchTransaction({ page, pageSize, filters: [{ field: 'query', value: filtersBackendList.value.join(' ') }] })
+    getQuery() ? transactionRepository.searchTransaction({ page, pageSize, filters: [{ field: 'query', value: getQuery() }] }) : transactionRepository.getAll({ page, pageSize })
 
   const listState = useList({
     routeList: RouteConstants.ROUTE_TRANSACTION_LIST,
@@ -26,8 +27,8 @@ export function useTransactionList() {
 
   const { filters, filtersBackendList, filtersDisplayList, activeFilters, activeFiltersCount } = useListFilters({ filterDefinitions })
   // Read during setup, so the list's first page (asked on mount) already uses them
-  const urlFilters = getFiltersFromURL(filterDefinitions)
-  filters.value = filterBagHasValues(urlFilters) ? urlFilters : TransactionFilterUtils.getPredefinedFilters()
+  const urlFilters = initialFilters ?? getFiltersFromURL(filterDefinitions)
+  filters.value = initialFilters || filterBagHasValues(urlFilters) ? urlFilters : TransactionFilterUtils.getPredefinedFilters()
 
   const showSearchTotal = ref(false)
   const searchTotal = ref(null)
@@ -43,12 +44,12 @@ export function useTransactionList() {
     if (showSearchTotal.value) onComputeSearchTotal()
   })
 
-  watch(filters, (newValue, oldValue) => !isEqual(newValue, oldValue) && saveToUrl(activeFilters.value))
+  watch(filters, (newValue, oldValue) => !initialFilters && !isEqual(newValue, oldValue) && saveToUrl(activeFilters.value))
   // A link to the open list with ?description= (the desktop ⌘K search) still applies it
   const route = useRoute()
   watch(
     () => route.query.description,
-    (description) => description && description !== filters.value.description && (filters.value = { ...filters.value, description }),
+    (description) => !initialFilters && description && description !== filters.value.description && (filters.value = { ...filters.value, description }),
   )
 
   const onClearFilters = () => (filters.value = {})

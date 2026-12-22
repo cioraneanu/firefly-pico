@@ -11,24 +11,7 @@
 
     <main class="mx-body">
       <app-list v-model:refreshing="isRefreshing" :loading="isLoading" :finished="isFinished" @load="onLoadMore" @refresh="onRefresh">
-        <app-list-search v-model="search" :placeholder="$t('transaction_list_page.search')">
-          <template #right>
-            <button type="button" class="mx-ib out mx-ib40 mx-fbtn" :aria-label="$t('filters.transaction_filters')" @click="onShowFilters">
-              <app-icon :icon="IconAdjustmentsHorizontal" :size="18" :stroke="2" />
-              <span v-if="activeFiltersCount > 0" class="mx-fbtn__n">{{ activeFiltersCount }}</span>
-            </button>
-          </template>
-        </app-list-search>
-
-        <div v-if="activeFilters.length > 0" class="mxe-fchips justify-start items-center">
-          <span v-for="activeFilter in activeFilters" :key="activeFilter.bagKey" class="mx-chip fill">
-            <span>{{ activeFilter.display }}</span>
-            <button type="button" :aria-label="$t('clear')" @click="onRemoveFilter(activeFilter.bagKey)">
-              <app-icon :icon="IconX" :size="12" :stroke="2" />
-            </button>
-          </span>
-          <button type="button" class="mx-btn xs ghost" @click="onClearFilters">{{ $t('general.clear_filters') }}</button>
-        </div>
+        <transaction-list-tools v-model="filters" :active-filters="activeFilters" />
 
         <div v-if="showSearchTotal" class="mx-list mx-stot">
           <span class="mx-stot__l" :title="$t('filters.total_hint')">{{ $t('total') }}</span>
@@ -82,14 +65,11 @@
         <p v-if="list.length > 0" class="mx-foot">{{ $t('transaction_list_page.showing', { count: list.length, total: listTotalCount }) }}</p>
       </app-list>
     </main>
-
-    <transaction-filters ref="transactionFiltersRef" v-model="filters" />
   </div>
 </template>
 
 <script setup>
-import { watchDebounced } from '@vueuse/core'
-import { IconAdjustmentsHorizontal, IconAdjustmentsOff, IconPlus, IconSum, IconX } from '@tabler/icons-vue'
+import { IconAdjustmentsOff, IconPlus, IconSum } from '@tabler/icons-vue'
 import TablerIconConstants from '~/core/constants/TablerIconConstants.js'
 import { useToolbar } from '~/mobile/composables/useToolbar'
 import { animateSwipeList } from '~/core/utils/AnimationUtils.js'
@@ -119,21 +99,8 @@ const {
   onToggleSearchTotal,
 } = useTransactionList()
 
-const onRemoveFilter = (bagKey) => (filters.value = { ...filters.value, [bagKey]: null })
-
-// The search box is the description filter
-const search = ref('')
-watch(
-  () => filters.value.description,
-  (value) => (search.value = value ?? ''),
-)
-watchDebounced(search, (value) => (filters.value.description ?? '') !== value && (filters.value = { ...filters.value, description: value || null }), { debounce: 500 })
-
 // Rows grouped by day, each with its net total (same as the desktop list)
 const groups = useTransactionGroups(list)
-
-const transactionFiltersRef = useTemplateRef('transactionFiltersRef')
-const onShowFilters = () => transactionFiltersRef.value.show()
 
 const toolbar = useToolbar()
 toolbar.init({

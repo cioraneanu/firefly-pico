@@ -52,7 +52,10 @@ export default class TransactionTransformer extends ApiTransformer {
       transaction.subscription = subscriptionDictionary[transaction['bill_id']]
       transaction.type = Transaction.typesList.find((type) => type.fireflyCode === transaction.type)
 
-      transaction.tags = transaction.tags.map((tagName) => tagDictionaryByName[LanguageUtils.removeAccentsAndLowerCase(tagName)])
+      const getTag = (tagName) => tagDictionaryByName[LanguageUtils.removeAccentsAndLowerCase(tagName)]
+      // Tags Pico has not synced yet: keep their names, so saving the transaction doesn't drop them
+      transaction.unknownTagNames = transaction.tags.filter((tagName) => !getTag(tagName))
+      transaction.tags = transaction.tags.map(getTag)
 
       const hasMissingCategory = profileStore.categoriesEnabled && transaction['category_id'] && !transaction.category
       const hasMissingTag = profileStore.tagsEnabled && transaction.tags.some((tag) => !tag)
@@ -113,11 +116,11 @@ export default class TransactionTransformer extends ApiTransformer {
       }
 
       // Auto-added tags only apply to brand new transactions (no id yet)
-      let tags = transaction.tags ?? []
+      let tags = (transaction.tags ?? []).filter(Boolean)
       if (!id && profileStore.autoAddedTags?.length > 0) {
-        tags = [...tags, ...profileStore.autoAddedTags]
+        tags = [...tags, ...profileStore.autoAddedTags.filter((tag) => !useTagStore().isEvent(tag))]
       }
-      newItem.tags = uniq(tags.map((tag) => Tag.getDisplayNameEllipsized(tag)))
+      newItem.tags = uniq([...tags.map((tag) => Tag.getDisplayName(tag)), ...(transaction.unknownTagNames ?? [])])
 
       return newItem
     })

@@ -31,6 +31,7 @@ const props = defineProps({
 const profileStore = useProfileStore()
 const accountStore = useAccountStore()
 const categoryStore = useCategoryStore()
+const tagStore = useTagStore()
 
 const firstTransaction = computed(() => head(get(props.value, 'attributes.transactions', [])))
 const transactionType = computed(() => get(firstTransaction.value, 'type'))
@@ -38,7 +39,7 @@ const transactionType = computed(() => get(firstTransaction.value, 'type'))
 const isTypeExpense = computed(() => isEqual(transactionType.value, Transaction.types.expense))
 const isTypeIncome = computed(() => isEqual(transactionType.value, Transaction.types.income))
 
-const tags = computed(() => firstTransaction.value?.tags ?? [])
+const tags = computed(() => (firstTransaction.value?.tags ?? []).filter((tag) => !tagStore.isEvent(tag)))
 
 const date = computed(() => DateUtils.autoToDate(get(firstTransaction.value, 'date')))
 const dayOfWeek = computed(() => (date.value ? format(date.value, 'E').toUpperCase() : ''))

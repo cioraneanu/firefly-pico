@@ -13,6 +13,8 @@
           <div class="mx-hr" />
           <app-boolean v-model="piggyBanksEnabled" :label="$t('settings.setup.enable_piggy_banks')" />
           <div class="mx-hr" />
+          <app-boolean v-model="eventsEnabled" :label="$t('settings.setup.enable_events')" />
+          <div class="mx-hr" />
           <app-boolean v-model="recurringTransactionsEnabled" :label="$t('settings.setup.enable_recurring_transactions')" />
           <div class="mx-hr" />
           <app-boolean v-model="subscriptionsEnabled" :label="$t('settings.setup.enable_subscriptions')" />
@@ -41,6 +43,7 @@ const budgetsEnabled = ref(true)
 const categoriesEnabled = ref(true)
 const tagsEnabled = ref(true)
 const piggyBanksEnabled = ref(true)
+const eventsEnabled = ref(true)
 const recurringTransactionsEnabled = ref(true)
 const subscriptionsEnabled = ref(false)
 
@@ -49,6 +52,7 @@ const syncedSettings = [
   { store: profileStore, path: 'categoriesEnabled', ref: categoriesEnabled },
   { store: profileStore, path: 'tagsEnabled', ref: tagsEnabled },
   { store: profileStore, path: 'piggyBanksEnabled', ref: piggyBanksEnabled },
+  { store: profileStore, path: 'eventsEnabled', ref: eventsEnabled },
   { store: profileStore, path: 'recurringTransactionsEnabled', ref: recurringTransactionsEnabled },
   { store: profileStore, path: 'subscriptionsEnabled', ref: subscriptionsEnabled },
 ]

@@ -70,7 +70,7 @@ export function useFuzzySearch() {
     },
     {
       ...useFuzzySearchResource.tag,
-      getList: () => tagStore.tagList,
+      getList: () => tagStore.regularTagList,
       getItem: (id) => tagStore.tagDictionaryById[id],
       indexOptions: { fields: ['attributes.tag'], extractField: get },
     },

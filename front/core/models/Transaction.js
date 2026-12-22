@@ -32,13 +32,17 @@ export default class Transaction extends BaseModel {
       date.setMinutes(minute)
     }
 
+    // An event is only preselected by pinning it (never on a transfer), not by being a default tag that became an event
+    const defaultTags = (profileStore.defaultTags ?? []).filter((tag) => !useTagStore().isEvent(tag))
+    const pinnedEvent = type.code === Transaction.types.transfer.code ? null : useEventStore().getPinnedEvent()
+
     return {
       attributes: {
         transactions: [
           {
             amount: '',
             date: date,
-            tags: profileStore.defaultTags,
+            tags: [...defaultTags, pinnedEvent].filter(Boolean),
             description: '',
             notes: '',
             accountSource: profileStore.defaultAccountSource,
@@ -147,19 +151,27 @@ export default class Transaction extends BaseModel {
       .map((item) => item.category)
       .flat()
       .filter(Boolean)
-    return categories.filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i)
+    return categories.filter((v, i, a) => a.findIndex((t) => t.id === v.id) === i)
   }
 
   static getNotes(transaction) {
     return get(this.getFirstSplit(transaction), 'notes')
   }
 
-  static getTags(transaction) {
+  static getTagsAndEvents(transaction) {
     let tags = this.getSplits(transaction)
       .map((item) => item.tags)
       .flat()
       .filter(Boolean)
-    return tags.filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i)
+    return tags.filter((v, i, a) => a.findIndex((t) => t.id === v.id) === i)
+  }
+
+  static getTags(transaction) {
+    return useProfileStore().tagsEnabled ? this.getTagsAndEvents(transaction).filter((tag) => !useTagStore().isEvent(tag)) : []
+  }
+
+  static getEvents(transaction) {
+    return this.getTagsAndEvents(transaction).filter((tag) => useTagStore().isEvent(tag))
   }
 
   static getAmountFormatted(transaction) {

@@ -62,6 +62,8 @@
 
         <tag-select v-if="profileStore.tagsEnabled" v-model="tags" :style="getStyleForField(transactionFormField.tags)" />
 
+        <event-select v-if="profileStore.eventsEnabled" v-model="event" :style="getStyleForField(transactionFormField.event)" />
+
         <div class="mx-f" :style="getStyleForField(transactionFormField.date)">
           <app-date-time-grid v-model="date" name="date" :label="$t('date')" :rules="[rule.required()]" required />
 
@@ -130,6 +132,7 @@ const {
   date,
   extraDates,
   tags,
+  event,
   description,
   notes,
   budget,

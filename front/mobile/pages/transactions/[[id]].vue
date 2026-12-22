@@ -44,7 +44,12 @@ import TransactionForm from '~/mobile/components/transaction/TransactionForm.vue
 const assistantText = ref('')
 const transactionFormRef = ref(null)
 
+const { event_id: eventId } = useRoute().query
+const eventRoute = eventId && `${RouteConstants.ROUTE_EVENT_ID}/${eventId}`
+
 const { isReady, itemId, item, saveItem, onDelete, onNew, onValidationError, formName, isCloning, isSplitTransaction, cloneRoute, templateRoute, title } = useTransactionEditor({
+  // "Add transaction" of an event goes back to that event
+  ...(eventRoute && { routeForm: null, resetOnCreate: false, onEvent: (event) => event === useFormEvent.postSave && goBackTo(eventRoute) }),
   resetFields: () => (assistantText.value = ''),
 })
 
@@ -55,6 +60,6 @@ const onCreateClone = () => navigateTo(cloneRoute.value)
 const toolbar = useToolbar()
 toolbar.init({
   title,
-  backRoute: RouteConstants.ROUTE_TRANSACTION_LIST,
+  backRoute: eventRoute || RouteConstants.ROUTE_TRANSACTION_LIST,
 })
 </script>

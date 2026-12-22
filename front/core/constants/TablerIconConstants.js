@@ -8,6 +8,7 @@ export const icons = {
   tag: 'IconTag',
   budget: 'IconBasket',
   piggyBank: 'IconPigMoney',
+  event: 'IconConfetti',
   recurringTransaction: 'IconCalendarRepeat',
   subscription: 'IconReceiptRefund',
   attachment: 'IconPhoto',

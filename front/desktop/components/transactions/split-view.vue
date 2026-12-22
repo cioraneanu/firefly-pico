@@ -28,7 +28,7 @@
       <d-field v-if="split.category || split.tags?.length || split.budget || split.subscription" :label="$t('classifications')">
         <span class="flex flex-wrap gap-1">
           <d-chip v-if="split.category" :icon="Category.getIcon(split.category) ?? IconCategory">{{ Category.getDisplayName(split.category) }}</d-chip>
-          <d-chip v-for="tag in split.tags?.filter(Boolean)" :key="tag.id" :icon="Tag.getIcon(tag) ?? IconTag">{{ Tag.getDisplayName(tag) }}</d-chip>
+          <d-chip v-for="tag in split.tags?.filter(Boolean)" :key="tag.id" :icon="Tag.getIcon(tag) ?? (tagStore.isEvent(tag) ? IconConfetti : IconTag)">{{ Tag.getDisplayName(tag) }}</d-chip>
           <d-chip v-if="split.budget" :icon="IconBasket">{{ Budget.getDisplayName(split.budget) }}</d-chip>
           <d-chip v-if="split.subscription" :icon="Subscription.getIcon(split.subscription) ?? IconReceiptRefund">{{ Subscription.getDisplayName(split.subscription) }}</d-chip>
         </span>
@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-import { IconArrowRight, IconBasket, IconCategory, IconCreditCard, IconReceiptRefund, IconTag } from '@tabler/icons-vue'
+import { IconArrowRight, IconBasket, IconCategory, IconConfetti, IconCreditCard, IconReceiptRefund, IconTag } from '@tabler/icons-vue'
 import { get } from 'lodash-es'
 import Account from '~/core/models/Account'
 import Budget from '~/core/models/Budget'
@@ -51,5 +51,6 @@ import Tag from '~/core/models/Tag'
 import Transaction from '~/core/models/Transaction'
 
 const props = defineProps({ transaction: Object })
+const tagStore = useTagStore()
 const splits = computed(() => Transaction.getSplits(props.transaction))
 </script>

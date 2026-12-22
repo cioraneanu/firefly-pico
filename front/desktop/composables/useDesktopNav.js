@@ -5,6 +5,7 @@ import {
   IconCategory,
   IconCoin,
   IconCoins,
+  IconConfetti,
   IconLayoutDashboard,
   IconListCheck,
   IconPigMoney,
@@ -45,6 +46,7 @@ export function useDesktopNav() {
         items: [
           { label: t('budgets'), icon: IconBasket, to: RouteConstants.ROUTE_BUDGET_LIST, hidden: !profileStore.budgetsEnabled },
           { label: t('piggy_banks'), icon: IconPigMoney, to: RouteConstants.ROUTE_PIGGY_BANK_LIST, hidden: !profileStore.piggyBanksEnabled },
+          { label: t('events'), icon: IconConfetti, to: RouteConstants.ROUTE_EVENT_LIST, hidden: !profileStore.eventsEnabled },
           { label: t('subscriptions'), icon: IconReceiptRefund, to: RouteConstants.ROUTE_SUBSCRIPTION_LIST, hidden: !profileStore.subscriptionsEnabled },
           { label: t('recurring_transactions'), icon: IconCalendarRepeat, to: RouteConstants.ROUTE_RECURRING_TRANSACTION_LIST, hidden: !profileStore.recurringTransactionsEnabled },
           { label: t('templates'), icon: IconTemplate, to: RouteConstants.ROUTE_TRANSACTION_TEMPLATE_LIST },

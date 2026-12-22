@@ -1,4 +1,4 @@
-import { IconBasket, IconBuildingBank, IconCategory, IconPigMoney, IconPlus, IconReceiptRefund, IconSearch, IconSparkles, IconTag, IconTemplate } from '@tabler/icons-vue'
+import { IconBasket, IconBuildingBank, IconCategory, IconConfetti, IconPigMoney, IconPlus, IconReceiptRefund, IconSearch, IconSparkles, IconTag, IconTemplate } from '@tabler/icons-vue'
 import RouteConstants from '~/core/constants/RouteConstants'
 import Account from '~/core/models/Account'
 import Budget from '~/core/models/Budget'
@@ -43,6 +43,7 @@ export function useCommandPalette(query = ref('')) {
       profileStore.tagsEnabled && { label: t('tag_page.title_add'), icon: IconTag, to: RouteConstants.ROUTE_TAG_ID },
       profileStore.budgetsEnabled && { label: t('budget_page.title_add'), icon: IconBasket, to: RouteConstants.ROUTE_BUDGET_ID },
       profileStore.piggyBanksEnabled && { label: t('piggy_bank_page.title_add'), icon: IconPigMoney, to: RouteConstants.ROUTE_PIGGY_BANK_ID },
+      profileStore.eventsEnabled && { label: t('event_page.title_add'), icon: IconConfetti, to: RouteConstants.ROUTE_EVENT_ID },
       profileStore.subscriptionsEnabled && { label: t('subscription_page.title_add'), icon: IconReceiptRefund, to: RouteConstants.ROUTE_SUBSCRIPTION_ID },
       { label: t('transaction_template_page.title_add'), icon: IconTemplate, to: RouteConstants.ROUTE_TRANSACTION_TEMPLATE_ID },
     ]
@@ -54,7 +55,8 @@ export function useCommandPalette(query = ref('')) {
       : [
           ...resource(true, t('accounts'), useAccountStore().accountList, Account, RouteConstants.ROUTE_ACCOUNT_ID, IconBuildingBank),
           ...resource(profileStore.categoriesEnabled, t('categories'), useCategoryStore().categoryList, Category, RouteConstants.ROUTE_CATEGORY_ID, IconCategory),
-          ...resource(profileStore.tagsEnabled, t('tags'), useTagStore().tagList, Tag, RouteConstants.ROUTE_TAG_ID, IconTag),
+          ...resource(profileStore.tagsEnabled, t('tags'), useTagStore().regularTagList, Tag, RouteConstants.ROUTE_TAG_ID, IconTag),
+          ...resource(profileStore.eventsEnabled, t('events'), useTagStore().eventList, Tag, RouteConstants.ROUTE_EVENT_ID, IconConfetti),
           ...resource(profileStore.budgetsEnabled, t('budgets'), useBudgetStore().budgetList, Budget, RouteConstants.ROUTE_BUDGET_ID, IconBasket),
           ...resource(profileStore.piggyBanksEnabled, t('piggy_banks'), usePiggyBankStore().piggyBankList, PiggyBank, RouteConstants.ROUTE_PIGGY_BANK_ID, IconPigMoney),
           ...resource(profileStore.subscriptionsEnabled, t('subscriptions'), useSubscriptionStore().subscriptionList, Subscription, RouteConstants.ROUTE_SUBSCRIPTION_ID, IconReceiptRefund),

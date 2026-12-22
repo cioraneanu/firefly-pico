@@ -1,5 +1,6 @@
 <template>
   <app-list-item row-class="mx-tx" :clonable="clonable && !isSplitPayment" @on-edit="onEdit" @on-delete="onDelete" @on-clone="onClone">
+    <template #actions><slot name="actions" /></template>
     <div class="hd">
       <transaction-list-item-hero-icon v-if="props.isDetailedMode" :value="props.value" />
       <transaction-type-dot v-else :transaction-type="firstTransaction?.type" class="mt-1.5" />
@@ -38,6 +39,13 @@
             <span>{{ Tag.getDisplayNameEllipsized(tag, 20) }}</span>
           </span>
           <span v-if="tags.length > visibleTags.length" class="mx-chip more" :style="getOrder(transactionListField.tags)">+{{ tags.length - visibleTags.length }}</span>
+        </template>
+
+        <template v-if="isEventsVisible">
+          <span v-for="event in events" :key="event.id" class="mx-chip" :style="getOrder(transactionListField.event)">
+            <app-icon :icon="Tag.getIcon(event) ?? TablerIconConstants.event" :size="12" :stroke="2" />
+            <span>{{ Tag.getDisplayNameEllipsized(event, 20) }}</span>
+          </span>
         </template>
 
         <span v-if="isBudgetVisible" class="mx-chip" :style="getOrder(transactionListField.budget)">
@@ -90,6 +98,7 @@ const {
   categories,
   notes,
   tags,
+  events,
   budget,
   visibleTags,
   transactionAmount,
@@ -104,8 +113,9 @@ const getOrder = (field) => ({ order: getStyleForField(field).order })
 
 const isCategoryVisible = computed(() => profileStore.categoriesEnabled && categories.value.length > 0 && isFieldVisible(transactionListField.category))
 const isTagsVisible = computed(() => profileStore.tagsEnabled && tags.value.length > 0 && isFieldVisible(transactionListField.tags))
+const isEventsVisible = computed(() => events.value.length > 0 && isFieldVisible(transactionListField.event))
 const isBudgetVisible = computed(() => profileStore.budgetsEnabled && !!budget.value && isFieldVisible(transactionListField.budget))
-const hasChips = computed(() => isSplitPayment.value || isCategoryVisible.value || isTagsVisible.value || isBudgetVisible.value)
+const hasChips = computed(() => isSplitPayment.value || isCategoryVisible.value || isTagsVisible.value || isEventsVisible.value || isBudgetVisible.value)
 
 const accountFlow = computed(() => displayedAccounts.value.map((account) => Account.getDisplayName(account)).join(' → '))
 const amountClass = computed(() => ({ e: isTypeExpense.value, i: isTypeIncome.value, t: isTypeTransfer.value }))

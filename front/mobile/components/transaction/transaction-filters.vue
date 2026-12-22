@@ -4,7 +4,7 @@
       <span v-if="activeCount > 0" class="mx-badge">{{ $t('transaction_list_page.active_count', { count: activeCount }) }}</span>
     </template>
 
-    <transaction-filters-content v-model="localModelValue" :show-date="showDate" :show-type="showType" />
+    <transaction-filters-content v-model="localModelValue" :show-date="showDate" :show-type="showType" :show-event="showEvent" />
 
     <template #footer>
       <button type="button" class="mx-btn out" @click="onClearFilters">{{ $t('filters.clear') }}</button>
@@ -23,6 +23,7 @@ const modelValue = defineModel({})
 defineProps({
   showDate: { default: true },
   showType: { default: true },
+  showEvent: { default: true },
 })
 
 const localModelValue = ref({})

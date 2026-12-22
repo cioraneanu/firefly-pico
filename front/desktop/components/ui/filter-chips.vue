@@ -18,7 +18,7 @@
 </template>
 
 <script setup>
-import { IconBasket, IconCalendar, IconCategory, IconCoins, IconCreditCard, IconFilter, IconHash, IconReceiptRefund, IconRepeat, IconSearch, IconTag, IconX } from '@tabler/icons-vue'
+import { IconBasket, IconCalendar, IconCategory, IconCoins, IconConfetti, IconCreditCard, IconFilter, IconHash, IconReceiptRefund, IconRepeat, IconSearch, IconTag, IconX } from '@tabler/icons-vue'
 
 defineProps({ filters: Array })
 const emit = defineEmits(['remove', 'clear'])
@@ -33,6 +33,7 @@ const icons = {
   tag: IconTag,
   excludedTag: IconTag,
   withoutTag: IconTag,
+  event: IconConfetti,
   budget: IconBasket,
   withoutBudget: IconBasket,
   subscription: IconReceiptRefund,

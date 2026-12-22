@@ -24,7 +24,8 @@ export function migrateTypeList(userList, targetList, compareKey = 'code') {
       return { ...defaultItem, ...userItem }
     })
 
-  // Append newly added items with their default settings
-  let missingItems = targetList.filter((targetItem) => !userList.some((userItem) => get(userItem, compareKey) === get(targetItem, compareKey)))
-  return [...newList, ...missingItems]
+  // Add newly added items with their default settings, right after the item they follow by default
+  const indexInNewList = (item) => newList.findIndex((newItem) => get(newItem, compareKey) === get(item, compareKey))
+  targetList.forEach((targetItem, index) => indexInNewList(targetItem) === -1 && newList.splice(indexInNewList(targetList[index - 1]) + 1, 0, targetItem))
+  return newList
 }

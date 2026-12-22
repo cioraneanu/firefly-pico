@@ -46,6 +46,10 @@ export default {
 
   ROUTE_PIGGY_BANK_LIST: '/piggy-banks/list',
   ROUTE_PIGGY_BANK_ID: '/piggy-banks',
+
+  ROUTE_EVENT_LIST: '/events/list',
+  ROUTE_EVENT_ID: '/events',
+
   ROUTE_SUBSCRIPTION_LIST: '/subscriptions/list',
   ROUTE_SUBSCRIPTION_ID: '/subscriptions',
 

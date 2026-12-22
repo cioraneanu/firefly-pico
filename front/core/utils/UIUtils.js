@@ -22,4 +22,9 @@ export default class UIUtils {
   static showDeleteConfirmation(title, message) {
     return UIUtils.ui.confirm(title, message)
   }
+
+  // For actions that delete nothing: confirmText names the action on the button
+  static showConfirmation(title, message, confirmText) {
+    return UIUtils.ui.confirm(title, message, { confirmText, danger: false })
+  }
 }
