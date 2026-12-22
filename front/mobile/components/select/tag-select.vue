@@ -2,6 +2,8 @@
   <app-select
     v-model="modelValue"
     v-model:show-dropdown="showDropdown"
+    create="tag"
+    :on-created="onSelectCell"
     :label="label ?? $t('tags')"
     :popup-title="$t('tags_select')"
     :list="tagStore.tagListHierarchy"

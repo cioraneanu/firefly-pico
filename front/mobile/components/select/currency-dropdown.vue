@@ -10,6 +10,9 @@
     </button>
 
     <app-sheet v-model:show="showDropdown" v-model:search="search" :title="$t('currency_select.title')" :searchable="list.length > 7">
+      <template #header-right>
+        <app-create-button entity="currency" :options="list" @select="onSelect" />
+      </template>
       <button v-for="item in filteredList" :key="item.id" type="button" class="mx-opt" :class="{ on: item.id === modelValue?.id }" :aria-pressed="item.id === modelValue?.id" @click="onSelect(item)">
         <span class="ic"><app-icon :icon="IconCoins" :size="16" :stroke="2" /></span>
         <span class="lb">{{ Currency.getName(item) }}</span>

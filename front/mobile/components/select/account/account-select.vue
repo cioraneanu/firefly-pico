@@ -3,6 +3,7 @@
     v-model="modelValue"
     v-model:show-dropdown="showDropdown"
     v-model:search="search"
+    create="account"
     :label="label ?? $t('account')"
     :popup-title="$t('account_select.title')"
     :list="allowedList"

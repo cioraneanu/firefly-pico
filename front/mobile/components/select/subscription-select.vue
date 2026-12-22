@@ -1,5 +1,13 @@
 <template>
-  <app-select v-model="modelValue" :label="label ?? $t('subscription')" :popup-title="$t('subscription_select')" :list="list" :get-display-value="getDisplayValue" :get-icon-value="getIcon">
+  <app-select
+    v-model="modelValue"
+    create="subscription"
+    :label="label ?? $t('subscription')"
+    :popup-title="$t('subscription_select')"
+    :list="list"
+    :get-display-value="getDisplayValue"
+    :get-icon-value="getIcon"
+  >
     <template #top-right>
       <app-refresh-button :refresh="store.fetchSubscriptions" />
     </template>

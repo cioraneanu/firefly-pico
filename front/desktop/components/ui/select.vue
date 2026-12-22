@@ -50,6 +50,7 @@
   </div>
 
   <d-popover v-model:open="open" :anchor="trigger" match-width>
+    <d-button v-if="create" variant="ghost" size="sm" :icon="IconPlus" class="justify-start" @mousedown.prevent @click="openCreate">{{ $t(`${create}_page.title_add`) }}</d-button>
     <template v-for="(item, index) in filtered" :key="keyOf(item)">
       <p v-if="getGroup(item) && getGroup(item) !== getGroup(filtered[index - 1])" class="px-1.5 pb-1 pt-2 text-xs font-medium text-dim">{{ getGroup(item) }}</p>
       <button
@@ -71,15 +72,26 @@
     </template>
     <p v-if="!filtered.length" class="p-2 text-center text-dim">{{ $t('select_is_empty') }}</p>
   </d-popover>
+
+  <template v-if="creating">
+    <lazy-d-tag-dialog v-if="create === 'tag'" />
+    <lazy-d-category-dialog v-else-if="create === 'category'" />
+    <lazy-d-subscription-dialog v-else-if="create === 'subscription'" />
+    <lazy-d-currency-dialog v-else-if="create === 'currency'" />
+    <lazy-d-budget-dialog v-else-if="create === 'budget'" />
+    <lazy-d-piggy-bank-dialog v-else-if="create === 'piggy_bank'" />
+    <lazy-d-account-dialog v-else-if="create === 'account'" />
+  </template>
 </template>
 
 <script setup>
-import { IconCheck, IconSelector, IconX } from '@tabler/icons-vue'
+import { IconCheck, IconPlus, IconSelector, IconX } from '@tabler/icons-vue'
 
 defineOptions({ inheritAttrs: false })
 
 const model = defineModel()
 const props = defineProps({
+  create: { type: String, default: null },
   options: { type: Array, default: () => [] },
   getLabel: { type: Function, default: (item) => item?.label ?? item },
   getIcon: { type: Function, default: (item) => item?.icon },
@@ -136,6 +148,13 @@ const pick = (item) => {
   if (props.multiple) return toggle(item)
   model.value = item
   open.value = false
+}
+
+const creating = useSelectCreate(() => props.options, pick)
+
+const openCreate = () => {
+  open.value = false
+  creating.value = true
 }
 
 watch(open, (value) => (value ? (active.value = Math.max(filtered.value.findIndex(isSelected), 0)) : (query.value = '')))

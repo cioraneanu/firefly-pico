@@ -1,6 +1,7 @@
 <template>
   <d-select
     v-model="model"
+    create="account"
     :options
     :get-label="(item) => Account.getDisplayName(item)"
     :get-icon="(account) => Account.getIcon(account) ?? IconCreditCard"

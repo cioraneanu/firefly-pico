@@ -1169,7 +1169,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 21;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   max-height: 82%;
@@ -4318,6 +4318,15 @@ body:has(> #__nuxt .mx-app) {
 /* the page under an open sheet or dialog stays put (iOS hands touches on the sheet to the scroller underneath otherwise) */
 .mx-app:has(> .mx-portal .mx-ov:not(.dim)) .mx-body {
   overflow: hidden;
+}
+/* The sheet scrolls the embedded page and keeps its save bar above the safe area. */
+.mx-app .mx-create .mx-body.has-save {
+  padding: 8px 4px 12px;
+}
+.mx-app .mx-create .mx-save {
+  position: sticky;
+  bottom: -8px;
+  padding: 10px 4px;
 }
 /* blocking loader: invisible until shown; gone while a list shows its own progress (pull spinner, "Loading" footer), so scrolling goes on */
 .mx-app .mx-loading > * {

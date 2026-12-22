@@ -1,6 +1,7 @@
 <template>
   <app-select
     v-model="modelValue"
+    create="currency"
     :label="label ?? $t('currency')"
     :popup-title="$t('currency_select.title')"
     :list="list"

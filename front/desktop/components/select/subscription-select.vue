@@ -1,6 +1,7 @@
 <template>
   <d-select
     v-model="model"
+    create="subscription"
     :options
     :get-label="(item) => Subscription.getDisplayName(item)"
     :get-icon="(item) => Subscription.getIcon(item) ?? IconReceiptRefund"

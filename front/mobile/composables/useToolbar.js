@@ -10,6 +10,7 @@ let backRoute = ref(null)
 // let onRightButton = () => {}
 
 export function useToolbar() {
+  const inlineCreate = inject(selectCreateKey, null)
   const init = ({
     title: _title = null,
     subtitle: _subtitle = null,
@@ -19,6 +20,7 @@ export function useToolbar() {
     // rightButtons: _rightButtons = [],
     // onRightButton: _onRightButton = () => {}
   } = {}) => {
+    if (inlineCreate) return
     if (_title) {
       if (isRef(_title)) {
         watch(

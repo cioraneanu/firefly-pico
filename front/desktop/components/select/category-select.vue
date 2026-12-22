@@ -1,6 +1,7 @@
 <template>
   <d-select
     v-model="model"
+    create="category"
     :options="categoryStore.categoryList"
     :get-label="(item) => Category.getDisplayName(item)"
     :get-icon="(category) => Category.getIcon(category) ?? IconCategory"

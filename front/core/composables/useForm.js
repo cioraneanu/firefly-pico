@@ -18,6 +18,7 @@ export function useForm(props) {
   const { routeList, routeForm, shouldFetchOnMount = true, resetOnCreate = null } = props
   const { model, resetFields, onEvent, fetchItem: fetchItem_ } = props
 
+  const inlineCreate = inject(selectCreateKey, null)
   const transformer = model.getTransformer()
   const repository = model.getRepository()
 
@@ -87,7 +88,9 @@ export function useForm(props) {
       onEvent?.(useFormEvent.postSave, response)
 
       // Should reset form
-      if (!itemId.value && (toValue(resetOnCreate) ?? profileStore.resetFormOnCreate)) {
+      if (inlineCreate) {
+        inlineCreate.saved(get(response, 'data.data.id'))
+      } else if (!itemId.value && (toValue(resetOnCreate) ?? profileStore.resetFormOnCreate)) {
         item.value = model.getEmpty()
         resetFields ? resetFields() : null
       } else if (!itemId.value && routeForm) {
@@ -140,7 +143,7 @@ export function useForm(props) {
 
   onMounted(async () => {
     if (shouldFetchOnMount) {
-      await initItem({ id: useRoute().params?.id })
+      await initItem({ id: inlineCreate ? null : useRoute().params?.id })
     }
   })
 

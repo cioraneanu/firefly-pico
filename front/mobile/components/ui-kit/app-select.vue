@@ -37,6 +37,7 @@
     <app-sheet v-model:show="showDropdown" v-model:search="search" :title="popupTitle ?? label" :searchable="isSearchVisible" :full="full">
       <template #header-right>
         <span v-if="isMultiSelect && selectedItems.length" class="mx-badge">{{ $t('kit.selected_count', { count: selectedItems.length }) }}</span>
+        <app-create-button v-if="create" :entity="create" :options="list" @select="(onCreated ?? onSelectCell)($event)" />
         <slot name="top-right" />
       </template>
 
@@ -98,6 +99,8 @@ const showDropdown = defineModel('showDropdown', { type: Boolean, default: false
 const search = defineModel('search', { type: String, default: '' })
 
 const props = defineProps({
+  create: { type: String, default: null },
+  onCreated: { type: Function, default: null },
   label: { type: String, default: null },
   name: { type: String, default: null },
   popupTitle: { type: String, default: null },

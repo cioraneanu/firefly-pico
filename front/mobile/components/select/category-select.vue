@@ -1,5 +1,5 @@
 <template>
-  <app-select v-model="modelValue" :label="label ?? $t('category')" :popup-title="$t('category_select')" :list="list" :get-display-value="getDisplayValue" :get-icon-value="getIcon">
+  <app-select v-model="modelValue" create="category" :label="label ?? $t('category')" :popup-title="$t('category_select')" :list="list" :get-display-value="getDisplayValue" :get-icon-value="getIcon">
     <template #top-right>
       <app-refresh-button :refresh="store.fetchCategories" />
     </template>

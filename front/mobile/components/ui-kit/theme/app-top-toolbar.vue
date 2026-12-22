@@ -1,5 +1,5 @@
 <template>
-  <header class="mx-top">
+  <header v-if="!inlineCreate" class="mx-top">
     <button v-if="backRoute" type="button" class="mx-ib" :aria-label="$t('back')" @click="onBack">
       <app-icon :icon="IconArrowLeft" :size="20" :stroke="2" />
     </button>
@@ -21,6 +21,7 @@ import { IconArrowLeft } from '@tabler/icons-vue'
 import { useToolbar } from '~/mobile/composables/useToolbar'
 import { useMobileFeedback } from '~/mobile/composables/useMobileFeedback'
 
+const inlineCreate = inject(selectCreateKey, null)
 const { title, subtitle, onBack, backRoute } = useToolbar()
 const { isSaved } = useMobileFeedback()
 

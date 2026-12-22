@@ -1,6 +1,7 @@
 <template>
   <d-select
     v-model="model"
+    create="piggy_bank"
     :options="piggyBankStore.piggyBankList"
     :get-label="(item) => PiggyBank.getDisplayName(item)"
     :get-icon="(item) => PiggyBank.getIcon(item) ?? IconPigMoney"

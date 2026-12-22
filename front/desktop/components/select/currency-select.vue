@@ -1,5 +1,14 @@
 <template>
-  <d-select v-model="model" :options :get-label="(item) => Currency.getDisplayName(item)" :get-icon="() => IconCoin" :icon="IconCoin" :placeholder="$t('currency_select.title')" :clearable />
+  <d-select
+    v-model="model"
+    create="currency"
+    :options
+    :get-label="(item) => Currency.getDisplayName(item)"
+    :get-icon="() => IconCoin"
+    :icon="IconCoin"
+    :placeholder="$t('currency_select.title')"
+    :clearable
+  />
 </template>
 
 <script setup>
