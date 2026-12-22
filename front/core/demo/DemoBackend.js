@@ -2,7 +2,7 @@ import { createDemoSeed } from '~/core/demo/DemoSeed.js'
 import RouteConstants from '~/core/constants/RouteConstants.js'
 
 // Demo mode: an axios adapter that answers every API request from a localStorage database instead of the Pico backend.
-// Generic CRUD for every seeded resource, a transaction search that only applies the date range and type, and an empty answer for everything else.
+// Generic CRUD for every seeded resource, a transaction search that only applies the date range, type and tags, and an empty answer for everything else.
 // Balances, budget spending and totals are not computed.
 
 const STORAGE_KEY = 'demoDB'
@@ -22,11 +22,13 @@ const paginate = (list, params) => {
 const searchTransactions = (db, params) => {
   const query = params.get('query') ?? ''
   const [after, before, type] = ['date_after', 'date_before', 'type'].map((name) => query.match(new RegExp(`${name}:(\\S+)`))?.[1])
+  const tags = [...query.matchAll(/(?:^|\s)tag_is:"([^"]+)"/g)].map((match) => match[1])
   const firstSplit = (item) => item.attributes.transactions[0]
   return db.transactions
     .filter((item) => {
       const { date, type: splitType } = firstSplit(item)
-      return (!after || date.slice(0, 10) >= after) && (!before || date.slice(0, 10) <= before) && (!type || splitType === type)
+      const itemTags = item.attributes.transactions.flatMap((split) => split.tags ?? [])
+      return (!after || date.slice(0, 10) >= after) && (!before || date.slice(0, 10) <= before) && (!type || splitType === type) && tags.every((tag) => itemTags.includes(tag))
     })
     .sort((a, b) => firstSplit(b).date.localeCompare(firstSplit(a).date))
 }
@@ -34,7 +36,10 @@ const searchTransactions = (db, params) => {
 // Fills in what the server would: ids, journal ids, currencies, the account balance
 const withServerFields = (resource, item, old, db) => {
   if (resource === 'accounts') item.attributes.current_balance = item.attributes.opening_balance ?? '0'
-  if (resource === 'transaction-templates') item.tags = (item.tags ?? []).map((tagId) => ({ tag_id: `${tagId}` }))
+  if (resource === 'transaction-templates') {
+    item.tags = (item.tags ?? []).map((tagId) => ({ tag_id: `${tagId}` }))
+    item.extra_names = (item.extra_names ?? []).map((name) => ({ name }))
+  }
   if (resource === 'transactions') {
     const oldSplits = old?.attributes.transactions ?? []
     item.attributes.transactions = item.attributes.transactions.map((split, index) => {

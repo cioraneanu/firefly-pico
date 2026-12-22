@@ -89,7 +89,7 @@ export const useTransactionForm = ({ item, itemId, profileStore = useProfileStor
     category.value = transactionTemplate.category
     notes.value = transactionTemplate.notes
     tags.value = transactionTemplate.tags
-    budget.value = transactionTemplate.budget
+    budget.value = useBudgetStore().budgetDictionary[transactionTemplate.budget_id] ?? transactionTemplate.budget ?? null
     subscription.value = useSubscriptionStore().subscriptionDictionary[transactionTemplate.bill_id] ?? transactionTemplate.subscription ?? null
   }
 
