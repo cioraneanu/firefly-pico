@@ -178,6 +178,7 @@ class CurrencyUtils
         ["code" => "DOT", "name" => "Polkadot"],
         ["code" => "BNB", "name" => "Binance"],
         ["code" => "LTC", "name" => "Litecoin"],
+        ["code" => "XNO", "name" => "Nano"],
 
         // Precious Metals
         ["code" => "XAU", "name" => "Gold"],

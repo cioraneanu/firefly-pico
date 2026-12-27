@@ -54,6 +54,23 @@ class CurrencyController extends BaseControllerFirefly
                 $rates = $fxRates->merge($rates);
             }
 
+            // Nano (XNO) is not in either API above: take its USD price from CoinGecko's
+            // keyless endpoint. It only fills a missing rate and never fails the request.
+            if (!$rates->has('XNO')) {
+                try {
+                    $coingeckoResponse = Http::timeout(10)->get("https://api.coingecko.com/api/v3/simple/price", [
+                        'ids' => 'nano',
+                        'vs_currencies' => 'usd',
+                    ]);
+                    $nanoUsd = $coingeckoResponse->status() === self::HTTP_CODE_OK ? fget($coingeckoResponse->json(), 'nano.usd') : null;
+                    if (is_numeric($nanoUsd) && $nanoUsd > 0) {
+                        $rates->put('XNO', 1 / $nanoUsd);
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning("Could not fetch the XNO rate: " . $e->getMessage());
+                }
+            }
+
             return [
                 'date' => $updatedAt,
                 'rates' => $rates,
