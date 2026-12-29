@@ -17,7 +17,10 @@ export default class Utils {
 }
 
 export function ellipsizeText(text = '', maxLength = 100) {
-  return text.length > maxLength ? `${text.slice(0, maxLength)}...` : text
+  if (text.length <= maxLength) return text
+  let cut = text.slice(0, maxLength)
+  if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1)
+  return `${cut}...`
 }
 
 export function getGUID() {
