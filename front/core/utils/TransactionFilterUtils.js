@@ -144,10 +144,7 @@ export default {
       filter: (item) => `-account_id:"${item.map((account) => account?.id).join(',')}"`,
       display: (item) => `- Account: ${item.map((account) => Account.getDisplayName(account)).join(',')}`,
       toUrl: (item) => `exclude_account_id=${item.map((account) => account?.id)}`,
-      fromUrl: () => {
-        let accountIds = useRoute().query?.exclude_account_id
-        return accountIds ? accountIds.split(',').map((accountId) => useAccountStore().accountDictionary[accountId]) : null
-      },
+      fromUrl: () => getListFromUrl(useRoute().query?.exclude_account_id, useAccountStore().accountDictionary),
     },
     dateAfter: {
       bagKey: 'dateStart',
