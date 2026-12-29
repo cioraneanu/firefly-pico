@@ -15,6 +15,15 @@ import { useRecurringTransactionStore } from '~/core/stores/recurringTransaction
 import { useSubscriptionStore } from '~/core/stores/subscriptionStore'
 import { translate } from '~/plugins/plugin-i18n.js'
 
+// Reads a comma separated list of ids, without the ones that no longer exist
+const getListFromUrl = (ids, dictionary) => {
+  const list = ids
+    ?.split(',')
+    .map((id) => dictionary[id])
+    .filter(Boolean)
+  return list?.length > 0 ? list : null
+}
+
 export default {
   /*
     - bagKey = property inside the filters ref where to get the value from
@@ -52,10 +61,10 @@ export default {
     },
     exceptCategory: {
       bagKey: 'excludedCategory',
-      filter: (item) => `-category_is:"${Category.getDisplayName(item)}"`,
-      display: (item) => `- Category: ${Category.getDisplayName(item)}`,
-      toUrl: (item) => `exclude_category_id=${item.id}`,
-      fromUrl: () => useCategoryStore().categoryDictionary[useRoute().query?.exclude_category_id],
+      filter: (item) => item.map((category) => `-category_is:"${Category.getDisplayName(category)}"`).join(' '),
+      display: (item) => `- Category: ${item.map((category) => Category.getDisplayName(category)).join(', ')}`,
+      toUrl: (item) => `exclude_category_id=${item.map((category) => category.id)}`,
+      fromUrl: () => getListFromUrl(useRoute().query?.exclude_category_id, useCategoryStore().categoryDictionary),
     },
     noCategory: {
       bagKey: 'withoutCategory',
@@ -73,10 +82,10 @@ export default {
     },
     excludeTag: {
       bagKey: 'excludedTag',
-      filter: (item) => `-tag_is:"${Tag.getDisplayName(item)}"`,
-      display: (item) => `- Tag: ${Tag.getDisplayNameEllipsized(item)}`,
-      toUrl: (item) => `exclude_tag_id=${item.id}`,
-      fromUrl: () => useTagStore().tagDictionaryById[useRoute().query?.exclude_tag_id],
+      filter: (item) => item.map((tag) => `-tag_is:"${Tag.getDisplayName(tag)}"`).join(' '),
+      display: (item) => `- Tag: ${item.map((tag) => Tag.getDisplayNameEllipsized(tag)).join(', ')}`,
+      toUrl: (item) => `exclude_tag_id=${item.map((tag) => tag.id)}`,
+      fromUrl: () => getListFromUrl(useRoute().query?.exclude_tag_id, useTagStore().tagDictionaryById),
     },
     noTag: {
       bagKey: 'withoutTag',
@@ -135,10 +144,7 @@ export default {
       filter: (item) => `-account_id:"${item.map((account) => account?.id).join(',')}"`,
       display: (item) => `- Account: ${item.map((account) => Account.getDisplayName(account)).join(',')}`,
       toUrl: (item) => `exclude_account_id=${item.map((account) => account?.id)}`,
-      fromUrl: () => {
-        let accountIds = useRoute().query?.exclude_account_id
-        return accountIds ? accountIds.split(',').map((accountId) => useAccountStore().accountDictionary[accountId]) : null
-      },
+      fromUrl: () => getListFromUrl(useRoute().query?.exclude_account_id, useAccountStore().accountDictionary),
     },
     dateAfter: {
       bagKey: 'dateStart',

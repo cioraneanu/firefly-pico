@@ -26,9 +26,9 @@ export function getExcludedTransactionUrl() {
   let excludedAccounts = profileStore.dashboard.excludedAccountsList.map((account) => account.id)
 
   let list = [
-    ...excludedTags.map((tagId) => `excluded_tag_id=${tagId}`),
-    ...excludedCategories.map((categoryId) => `excluded_category_id=${categoryId}`),
-    ...excludedAccounts.map((accountId) => `excluded_account_id=${accountId}`),
-  ]
+    excludedTags.length > 0 && `exclude_tag_id=${excludedTags}`,
+    excludedCategories.length > 0 && `exclude_category_id=${excludedCategories}`,
+    excludedAccounts.length > 0 && `exclude_account_id=${excludedAccounts}`,
+  ].filter(Boolean)
   return (list.length === 0) ? "" : `&${list.join("&")}`
 }
