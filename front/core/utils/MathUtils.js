@@ -57,7 +57,7 @@ export const sanitizeAmount = (inputString) => {
   inputString = inputString.replace(',', '.')
 
   // Remove duplicate math operators
-  const regexDuplicateOperators = /[-+*/.^]+/g
+  const regexDuplicateOperators = /[-+*/.^]*[-+*/^]|\.+/g
   return inputString.replace(regexDuplicateOperators, (match) => {
     return match.charAt(match.length - 1)
   })
